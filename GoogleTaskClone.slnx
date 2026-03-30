@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/BussinesLogic/">
+    <Project Path="GoogleTask.Core/GoogleTask.Core.csproj" Id="922c4dba-f26a-4163-bfae-8ece70f37c50" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="BussinesLogic/GoogleTask.Services/GoogleTask.Services.csproj" Id="0cb10dd5-3720-4f63-91d0-28a8281a9a5c" />
+    <Project Path="Infrastructure/ClassLibrary1/GoogleTask.Data.csproj" Id="14d49713-bea2-4e62-89a1-d19b025243cd" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="Presenation/GoogleTaskClone.Web/GoogleTaskClone.Web.csproj" />
+  </Folder>
+</Solution>

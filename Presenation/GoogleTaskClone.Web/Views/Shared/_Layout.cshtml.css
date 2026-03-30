@@ -1,0 +1,201 @@
+﻿/* Global Styles */
+body {
+    overflow: hidden;
+    background-color: #f8f9fa;
+}
+
+/* Task List Styles */
+.task-list-item {
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: 1px solid #e9ecef;
+}
+
+    .task-list-item:hover {
+        transform: translateX(2px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        background-color: #f8f9fa !important;
+    }
+
+    .task-list-item.bg-primary {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd;
+    }
+
+        .task-list-item.bg-primary:hover {
+            background-color: #0b5ed7 !important;
+        }
+
+/* Task Item Styles */
+.task-item {
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+    .task-item:hover {
+        transform: translateX(2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .task-item .card-body {
+        transition: all 0.2s ease;
+    }
+
+/* Checkbox Styles */
+.form-check-input {
+    cursor: pointer;
+}
+
+    .form-check-input:checked {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+/* Star Icon Styles */
+.star-icon {
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+    .star-icon:hover {
+        transform: scale(1.2);
+    }
+
+.bi-star-fill {
+    color: #ffc107;
+}
+
+/* Button Styles */
+.btn-link {
+    text-decoration: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    transition: all 0.2s ease;
+}
+
+    .btn-link:hover {
+        background-color: rgba(0,0,0,0.05);
+    }
+
+    .btn-link.text-white:hover {
+        background-color: rgba(255,255,255,0.1);
+    }
+
+/* Modal Styles */
+.modal-header {
+    border-bottom: none;
+}
+
+.modal-footer {
+    border-top: none;
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .task-list-item .btn-link {
+        padding: 0.25rem 0.25rem;
+    }
+
+    .task-item .btn {
+        padding: 0.25rem 0.5rem;
+    }
+}
+
+/* Animation for new items */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.task-item {
+    animation: slideIn 0.3s ease;
+}
+
+/* Empty State Styles */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #6c757d;
+}
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state p {
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state small {
+        font-size: 0.875rem;
+        opacity: 0.7;
+    }
+
+/* Loading Spinner */
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Task Title Styles */
+.task-title {
+    font-size: 1rem;
+}
+
+    .task-title.completed {
+        text-decoration: line-through;
+        color: #6c757d;
+    }
+
+/* Badge Styles */
+.badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.25rem 0.5rem;
+}
+
+/* Utility Classes */
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.transition {
+    transition: all 0.2s ease;
+}
+
+.opacity-75 {
+    opacity: 0.75;
+}
+
+    .opacity-75:hover {
+        opacity: 1;
+    }

@@ -1,0 +1,388 @@
+﻿/* ============================= */
+/* GLOBAL */
+/* ============================= */
+body {
+    margin: 0;
+    background: #0f0f10;
+    color: #fff;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.app {
+    display: flex;
+    height: 100vh;
+}
+
+/* ============================= */
+/* SIDEBAR */
+/* ============================= */
+.sidebar {
+    width: 260px;
+    background: #171717;
+    padding: 20px;
+}
+
+.logo {
+    margin-bottom: 20px;
+}
+
+.create-btn {
+    width: 100%;
+    padding: 10px;
+    background: #2a2a2a;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+    .create-btn:hover {
+        background: #3a3a3a;
+    }
+
+.menu {
+    margin: 20px 0;
+}
+
+.menu-item {
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+    .menu-item:hover,
+    .menu-item.active {
+        background: #1f6feb;
+    }
+
+.list-title {
+    margin-top: 20px;
+    font-size: 13px;
+    color: gray;
+}
+
+#listContainer {
+    padding: 0;
+}
+
+    #listContainer li {
+        list-style: none;
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+        #listContainer li:hover {
+            background: #2a2a2a;
+        }
+
+/* ADD LIST */
+.new-list {
+    margin-top: 20px;
+    display: flex;
+    gap: 5px;
+}
+
+    .new-list input {
+        flex: 1;
+        padding: 8px;
+        background: #2a2a2a;
+        border: none;
+        color: white;
+        border-radius: 6px;
+    }
+
+#addListBtn {
+    padding: 8px 10px;
+    border: none;
+    background: #1f6feb;
+    color: white;
+    border-radius: 6px;
+}
+
+/* ============================= */
+/* CONTENT (FIXED ALIGNMENT) */
+/* ============================= */
+.content {
+    flex: 1;
+    padding: 40px;
+    align-items: flex-start; /* 🔥 FIX */
+    justify-content: flex-start; /* 🔥 FIX */
+}
+
+/* REMOVE BIG CARD LOOK */
+.task-card {
+    width: 600px;
+}
+
+/* TITLE */
+#listTitle {
+    margin-bottom: 20px;
+}
+
+/* ============================= */
+/* TASK LIST */
+/* ============================= */
+#taskList {
+    padding: 0;
+}
+
+/* SINGLE TASK (LIKE GOOGLE TASKS) */
+.task-card-item {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: #202124;
+    transition: 0.2s;
+}
+
+    .task-card-item:hover {
+        background: #2a2b2e;
+    }
+
+/* LEFT */
+.task-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.task-info {
+    display: flex;
+    flex-direction: column;
+}
+
+/* TITLE */
+.task-title {
+    font-size: 14px;
+}
+
+    .task-title.completed {
+        text-decoration: line-through;
+        color: gray;
+    }
+
+/* DATE */
+.task-date {
+    font-size: 12px;
+    color: #aaa;
+}
+
+/* RIGHT */
+.task-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* STAR */
+.star {
+    cursor: pointer;
+}
+
+/* DELETE */
+.delete-btn {
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+}
+
+    .delete-btn:hover {
+        color: red;
+    }
+
+/* ============================= */
+/* EMPTY STATE */
+/* ============================= */
+#emptyState {
+    margin-top: 40px;
+    color: gray;
+}
+
+/* ============================= */
+/* MODAL */
+/* ============================= */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+    justify-content: center;
+    align-items: center;
+}
+
+    .modal.show {
+        display: flex;
+    }
+
+.modal-content {
+    background: #202124;
+    width: 400px;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+    /* INPUTS */
+    .modal-content input,
+    .modal-content textarea {
+        width: 100%;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid #444;
+        color: white;
+        padding: 8px 0;
+        margin-bottom: 12px;
+    }
+
+/* FOOTER */
+.modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* STAR */
+#starToggle {
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* BUTTONS */
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.cancel-btn {
+    background: none;
+    border: none;
+    color: #ccc;
+}
+
+.save-btn {
+    background: #1f6feb;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    color: white;
+}
+/* ================= MODAL OVERLAY ================= */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(6px);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+    .modal.show {
+        display: flex;
+    }
+
+/* ================= MODAL BOX ================= */
+.modal-content {
+    background: #202124;
+    width: 420px;
+    padding: 20px 22px;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+    animation: popup 0.2s ease;
+}
+
+/* ANIMATION */
+@keyframes popup {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* TITLE */
+.modal-content h3 {
+    margin: 0 0 15px;
+    font-weight: 500;
+    color: #e8eaed;
+}
+
+/* INPUTS */
+.modal-content input,
+.modal-content textarea {
+    width: 100%;
+    background: #2a2a2a;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+    color: white;
+    outline: none;
+}
+
+/* TEXTAREA */
+.modal-content textarea {
+    height: 70px;
+    resize: none;
+}
+
+/* DATE */
+.modal-content input[type="date"] {
+    color-scheme: dark;
+}
+
+/* ================= FOOTER ================= */
+.modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* STAR */
+#starToggle {
+    font-size: 22px;
+    cursor: pointer;
+    color: #aaa;
+    transition: 0.2s;
+}
+
+    #starToggle:hover {
+        color: gold;
+    }
+
+/* BUTTONS */
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.cancel-btn {
+    background: transparent;
+    border: none;
+    color: #bbb;
+    cursor: pointer;
+}
+
+.save-btn {
+    background: #1f6feb;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 20px;
+    color: white;
+    cursor: pointer;
+}
+
+    .save-btn:hover {
+        background: #2b7cff;
+    }
