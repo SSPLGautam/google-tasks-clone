@@ -10,7 +10,7 @@
 
 <div class="container-fluid">
     <div class="row g-0">
-        <!-- Sidebar - Task Lists -->
+       @* SideBar of List *@
         <div class="col-md-3 bg-light" style="height: calc(100vh - 56px); overflow-y: auto;">
             <div class="p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -34,7 +34,9 @@
                                         <small class="text-muted ms-2">(@list.TaskCount)</small>
                                     </div>
                                     <div>
-                                        <button class="btn btn-sm btn-link text-secondary edit-list" data-id="@list.Id" data-name="@list.Name">
+                                        <button class="edit-list btn btn-sm btn-link text-secondary"
+                                                data-id="@list.Id"
+                                                data-name="@list.Name">
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         <button class="btn btn-sm btn-link text-danger delete-list" data-id="@list.Id" data-name="@list.Name">
@@ -57,7 +59,7 @@
             </div>
         </div>
 
-        <!-- Main Content - Tasks -->
+     @* Main Content *@
         <div class="col-md-9 bg-white" style="height: calc(100vh - 56px); overflow-y: auto;">
             <div class="p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -119,7 +121,7 @@
     </div>
 </div>
 
-<!-- Task Modal -->
+@* Task Modal  *@
 <div class="modal fade" id="taskModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -170,6 +172,26 @@
         </div>
     </div>
 </div>
+@* EditListName  Modal Popup *@
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Name</h5>
+            </div>
+            <div class="modal-body">
+             
+                <input type="hidden" id="modalListId">
+              
+                <input type="text" id="modalListName" class="form-control">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="saveEdit">Rename</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 @section Scripts {
     <script src="~/js/task.js"></script>

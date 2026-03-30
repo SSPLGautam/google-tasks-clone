@@ -16,7 +16,7 @@ namespace GoogleTaskClone.Web.Controllers
             _taskListService = taskListService;
         }
 
-        // GET: Task/Index
+     //Get Methood Index
         public async Task<IActionResult> Index(int? listId)
         {
             var taskLists = await _taskListService.GetAllListsAsync();
@@ -52,7 +52,7 @@ namespace GoogleTaskClone.Web.Controllers
             return View(new List<TaskVm>());
         }
 
-        // GET: Task/GetTasks
+        // GetTasks
         [HttpGet]
         public async Task<IActionResult> GetTasks(int listId)
         {
@@ -77,6 +77,8 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
+        //CreateTask
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([FromBody] TaskVm taskVm)
@@ -109,7 +111,7 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-        // PUT: Task/Update
+          //UpdateTask 
         [HttpPut]
         public async Task<IActionResult> Update(int id, [FromBody] TaskVm taskVm)
         {
@@ -152,7 +154,7 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
-        // DELETE: Task/Delete
+        //DeleteTask 
         [HttpDelete]
         public async Task<IActionResult> Delete(int id)
         {
@@ -167,7 +169,7 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
-        // POST: Task/ToggleComplete
+           //CompleteTaskToggle
         [HttpPost]
         public async Task<IActionResult> ToggleComplete(int id)
         {
@@ -182,7 +184,7 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
-        // POST: Task/ToggleStar
+        //Toggle Star Methood
         [HttpPost]
         public async Task<IActionResult> ToggleStar(int id)
         {
@@ -197,7 +199,7 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
-        // GET: Task/GetTask
+        //Get TaskBy Id methood
         [HttpGet]
         public async Task<IActionResult> GetTask(int id)
         {

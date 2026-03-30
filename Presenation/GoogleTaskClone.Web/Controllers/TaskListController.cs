@@ -16,7 +16,7 @@ namespace GoogleTaskClone.Web.Controllers
             _taskService = taskService;
         }
 
-        // GET: TaskList/GetAll
+        //GetAllLists 
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -44,7 +44,7 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
-        // POST: TaskList/Create
+        // Create New List Methood
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([FromBody] TaskListVm taskListVm)
@@ -79,20 +79,25 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-
-
-        // PUT: TaskList/Update
-        [HttpPut]
-        public async Task<IActionResult> Update(int id, [FromBody] TaskListVm taskListVm)
+        //Update method
+        [HttpPost]
+        public async Task<IActionResult> Update([FromBody] TaskListVm vm)
         {
             try
             {
-                if (id != taskListVm.Id)
-                    return Json(new { success = false, message = "ID mismatch" });
+                if (vm == null || vm.Id == 0 || string.IsNullOrWhiteSpace(vm.Name))
+                {
+                    return Json(new { success = false, message = "Invalid data" });
+                }
 
-                // Since your service doesn't have update method, we need to add it
-                // For now, we'll return a message
-                return Json(new { success = false, message = "Update functionality needs to be added to service layer" });
+                var result = await _taskListService.UpdateListAsync(vm.Id, vm.Name);
+
+                if (!result)
+                {
+                    return Json(new { success = false, message = "List not found" });
+                }
+
+                return Json(new { success = true, message = "Updated successfully" });
             }
             catch (Exception ex)
             {
@@ -100,7 +105,7 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
-        // DELETE: TaskList/Delete
+        //Delete Methood for List
         [HttpDelete]
         public async Task<IActionResult> Delete(int id)
         {
@@ -115,7 +120,7 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
-        // GET: TaskList/GetById
+        // GetListById methood
         [HttpGet]
         public async Task<IActionResult> GetById(int id)
         {

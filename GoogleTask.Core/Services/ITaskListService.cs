@@ -11,6 +11,7 @@ namespace GoogleTask.Core.Services
         Task<TaskList> GetListByIdAsync(int id);
 
         Task AddListAsync(string name);
+        Task<bool> UpdateListAsync(int id, string newName);
         Task DeleteListAsync(int id);
 
     }

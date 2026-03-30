@@ -26,7 +26,7 @@ function initializeEventHandlers() {
 
 
     $('#btnAddTaskList').off('click').on('click', function () {
-        console.log('Add task list button clicked');
+      
         $('#taskListModalTitle').text('Create Task List');
         $('#listId').val('');
         $('#listName').val('');
@@ -36,7 +36,7 @@ function initializeEventHandlers() {
 
     $('#saveTaskList').off('click').on('click', function () {
         const name = $('#listName').val().trim();
-        console.log('Saving task list:', name);
+       
 
         if (!name) {
             alert('Please enter a list name');
@@ -166,9 +166,7 @@ function initializeEventHandlers() {
                 }
             },
             error: function (xhr, status, error) {
-                console.error('Save Task Error:', xhr);
-                console.error('Status:', xhr.status);
-                console.error('Response:', xhr.responseText);
+              
                 alert('Error saving task. Status: ' + xhr.status);
             }
         });
@@ -177,7 +175,7 @@ function initializeEventHandlers() {
 
     $(document).off('change', '.task-checkbox').on('change', '.task-checkbox', function () {
         const taskId = $(this).data('task-id');
-        console.log('Toggling task complete:', taskId);
+   
 
         const token = $('input[name="__RequestVerificationToken"]').val();
 
@@ -188,7 +186,7 @@ function initializeEventHandlers() {
                 'RequestVerificationToken': token
             },
             success: function (response) {
-                console.log('Toggle complete response:', response);
+                
                 if (response.success) {
                     if (currentListId) {
                         loadTasks(currentListId);
@@ -198,7 +196,7 @@ function initializeEventHandlers() {
                 }
             },
             error: function (xhr, status, error) {
-                console.error('Toggle Error:', xhr);
+              
                 alert('Error updating task status');
             }
         });
@@ -207,7 +205,7 @@ function initializeEventHandlers() {
 
     $(document).off('click', '.star-icon').on('click', '.star-icon', function () {
         const taskId = $(this).data('task-id');
-        console.log('Toggling star:', taskId);
+    
 
         const token = $('input[name="__RequestVerificationToken"]').val();
 
@@ -235,38 +233,63 @@ function initializeEventHandlers() {
     });
 
  
-    $(document).off('click', '.edit-task').on('click', '.edit-task', function () {
-        const taskId = $(this).data('task-id');
-        console.log('Editing task:', taskId);
+    //edittask
+    // EDIT LIST CLICK (make sure this exists)
+    $(document).off('click', '.edit-list').on('click', '.edit-list', function (e) {
+        e.stopPropagation();
+
+        const id = $(this).data('id');
+        const name = $(this).data('name');
+
+        $('#modalListId').val(id);
+        $('#modalListName').val(name);
+
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    });
+
+
+    // SAVE EDIT
+    $('#saveEdit').off('click').on('click', function () {
+
+        const id = $('#modalListId').val();   
+        const name = $('#modalListName').val();
+
+        if (!name.trim()) {
+            alert("Name required");
+            return;
+        }
+
+        const token = $('input[name="__RequestVerificationToken"]').val();
 
         $.ajax({
-            url: `/Task/GetTask/${taskId}`,
-            type: 'GET',
-            success: function (response) {
-                console.log('Get task response:', response);
-                if (response.success) {
-                    const task = response.data;
-                    $('#taskModalTitle').text('Edit Task');
-                    $('#taskId').val(task.id);
-                    $('#taskTitle').val(task.title);
-                    $('#taskDescription').val(task.description);
-                    if (task.dueDate) {
-                        $('#taskDueDate').val(task.dueDate.split('T')[0]);
-                    } else {
-                        $('#taskDueDate').val('');
-                    }
-                    $('#taskModal').modal('show');
-                } else {
-                    alert(response.message);
-                }
+            url: '/TaskList/Update',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                id: parseInt(id),
+                name: name
+            }),
+            headers: {
+                'RequestVerificationToken': token
             },
-            error: function (xhr, status, error) {
-                console.error('Edit Error:', xhr);
-                alert('Error loading task');
+            success: function (response) {
+
+                console.log("Updated:", response);
+
+                const modalEl = document.getElementById('editModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+
+                loadTaskLists(); 
+
+                alert('Updated successfully!');
+            },
+            error: function () {
+                alert('Error updating');
             }
         });
     });
-
  
     $(document).off('click', '.delete-task').on('click', '.delete-task', function () {
         const taskId = $(this).data('task-id');
@@ -339,11 +362,13 @@ function initializeEventHandlers() {
             });
         }
     });
-}
+}   
+  
+
 
 
 function loadTaskLists() {
-    console.log('Loading task lists...');
+   
     $.ajax({
         url: '/TaskList/GetAll',
         type: 'GET',
@@ -408,14 +433,14 @@ function displayTaskLists(lists) {
         container.append(listHtml);
     });
 
-    // If we have lists but no currentListId is set, select the first one
+ 
     if (!currentListId && lists.length > 0) {
       
         selectTaskList(lists[0].id, lists[0].name);
     }
 }
 
-// Select task list
+
 window.selectTaskList = function (id, name) {
    
     currentListId = id;
@@ -423,9 +448,9 @@ window.selectTaskList = function (id, name) {
     $('#selectedListTitle').text(name);
     $('#btnAddTask').prop('disabled', false);
 
-    console.log('Current list ID set to:', currentListId);
 
-    // Load tasks for this list
+
+
     loadTasks(id);
 
     // Update active state

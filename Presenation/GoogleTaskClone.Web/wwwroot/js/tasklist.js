@@ -23,6 +23,44 @@ $(document).ready(function () {
     });
 
 });
+//edit
+  
+$(document).on("click", ".editBtn", function () {
+    console.log("Edit clicked");
+
+    var id = $(this).data('id');
+    var name = $(this).data('name');
+
+    $("#modalListId").val(id);
+    $("#modalListName").val(name);
+
+    $('#editModal').modal('show');
+});
+
+   
+$('#saveEdit').click(function () {
+        var id = $("#modalListId").val();
+        var name = $("#modalListName").val();
+
+        $.ajax({
+            url: '/TaskList/Update', 
+            type: 'POST',
+            data: { id: id, name: name },
+            success: function (response) {
+               
+                $('#editModal').modal('hide');
+                loadLists();
+                alert('Updated successfully!');
+            },
+            error: function () {
+                alert('Error updating');
+            }
+        });
+    });
+
+
+
+
 
 function loadLists() {
 
@@ -37,13 +75,13 @@ function loadLists() {
 
         data.forEach((l, index) => {
 
-            // FIRST LIST AUTO SELECT
+            //First list select Bydefault when user add task
             if (index === 0 && currentListId === 0) {
                 currentListId = l.id;
                 $("#listTitle").text(l.name);
 
                 if (typeof loadTasks === "function") {
-                    loadTasks(); // 🔥 SAFE CALL
+                    loadTasks(); 
                 }
             }
 
@@ -57,12 +95,13 @@ function loadLists() {
     });
 }
 
+
 // SELECT LIST
 function selectList(id, name) {
     currentListId = id;
     $("#listTitle").text(name);
 
     if (typeof loadTasks === "function") {
-        loadTasks(); // 🔥 SAFE CALL
+        loadTasks(); 
     }
 }

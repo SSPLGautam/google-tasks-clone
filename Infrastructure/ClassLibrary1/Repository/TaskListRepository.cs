@@ -28,7 +28,10 @@ namespace GooglTask.Data.Repository
         {
             await _context.TaskLists.AddAsync(list);
         }
-
+        public async Task UpdateAsync(TaskList list)
+        {
+            _context.TaskLists.Update(list);
+        }
         public void Delete(TaskList list)
         {
             _context.TaskLists.Remove(list);

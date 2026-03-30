@@ -9,6 +9,8 @@ namespace GoogleTask.Core.Repository
         Task<TaskList> GetByIdAsync(int id);
 
         Task AddAsync(TaskList list);
+
+        Task UpdateAsync(TaskList list);
         void Delete(TaskList list);
     }
 }

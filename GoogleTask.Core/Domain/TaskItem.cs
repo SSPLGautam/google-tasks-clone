@@ -17,7 +17,7 @@ namespace GoogleTask.Core.Domain
 
         [Required(ErrorMessage = "Please provide Description.")]
         [MaxLength(400, ErrorMessage = "The Description cannot exceed 400 characters.")]
-        public string? Description { get; set; }  // nullable is fine
+        public string? Description { get; set; }  
 
         [DataType(DataType.Date)]
         public DateTime DueDate { get; set; }
@@ -26,11 +26,11 @@ namespace GoogleTask.Core.Domain
 
         public bool IsStarred { get; set; } = false;
 
-        // 🔥 FOREIGN KEY (IMPORTANT)
+       
         [Required]
         public int TaskListId { get; set; }
 
-        // 🔥 NAVIGATION PROPERTY
+       
         public TaskList TaskList { get; set; }
 
     }

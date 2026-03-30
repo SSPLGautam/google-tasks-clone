@@ -18,7 +18,7 @@ namespace GoogleTask.Services
         {
             var lists = await _unitOfWork.TaskLists.GetAllAsync();
 
-            //  CREATE DEFAULT LIST IF EMPTY
+           
             if (!lists.Any())
             {
                 var defaultList = new TaskList
@@ -29,7 +29,7 @@ namespace GoogleTask.Services
                 await _unitOfWork.TaskLists.AddAsync(defaultList);
                 await _unitOfWork.SaveChangesAsync();
 
-                // reload after insert
+              
                 lists = await _unitOfWork.TaskLists.GetAllAsync();
             }
 
@@ -51,7 +51,21 @@ namespace GoogleTask.Services
             await _unitOfWork.TaskLists.AddAsync(list);
             await _unitOfWork.SaveChangesAsync();
         }
+        public async Task<bool> UpdateListAsync(int id, string newName)
+        {
+            var list = await _unitOfWork.TaskLists.GetByIdAsync(id);
 
+            if (list == null)
+                return false;
+
+            list.Name = newName;
+
+          
+
+            await _unitOfWork.SaveChangesAsync(); 
+
+            return true;
+        }
         public async Task DeleteListAsync(int id)
         {
             var list = await _unitOfWork.TaskLists.GetByIdAsync(id);
