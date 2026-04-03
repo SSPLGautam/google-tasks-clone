@@ -1,0 +1,43 @@
+﻿@model List<GoogleTaskClone.Web.ViewModels.TaskListViewModel>
+
+@foreach (var list in Model)
+{
+    <div class="task-list-item mb-2 p-2 rounded bg-white"
+         data-list-id="@list.Id">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <div class="flex-grow-1">
+
+                <input type="checkbox"
+                       class="list-checkbox me-2"
+                       data-id="@list.Id" />
+
+                <span class="list-name"
+                      data-id="@list.Id"
+                      data-name="@list.Name"
+                      style="cursor:pointer;">
+                    @list.Name
+                </span>
+                   
+                <small class="text-muted ms-2">(@list.TaskCount)</small>
+            </div>
+
+            <div>
+                <button class="edit-list btn btn-sm btn-link text-secondary"
+                        data-id="@list.Id"
+                        data-name="@list.Name">
+                    <i class="fa-solid fa-pencil"></i>
+                </button>
+                   
+                <button class="delete-list btn btn-sm btn-link text-danger"
+                        data-id="@list.Id">
+                    ❌
+                </button>
+            </div>
+            
+        </div>
+    </div>
+}
+
+           

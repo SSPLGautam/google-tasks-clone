@@ -2,7 +2,7 @@
 
 namespace GoogleTaskClone.Web.ViewModels
 {
-    public class TaskVm
+    public class TaskViewModel
     {
         public int Id { get; set; }
 

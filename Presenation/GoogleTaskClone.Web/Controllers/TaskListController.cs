@@ -23,12 +23,12 @@ namespace GoogleTaskClone.Web.Controllers
             try
             {
                 var taskLists = await _taskListService.GetAllListsAsync();
-                var taskListVms = new List<TaskListVm>();
+                var taskListVms = new List<TaskListViewModel>();
 
                 foreach (var list in taskLists)
                 {
                     var tasks = await _taskService.GetTasksByListIdAsync(list.Id);
-                    taskListVms.Add(new TaskListVm
+                    taskListVms.Add(new TaskListViewModel
                     {
                         Id = list.Id,
                         Name = list.Name,
@@ -47,7 +47,7 @@ namespace GoogleTaskClone.Web.Controllers
         // Create New List Methood
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([FromBody] TaskListVm taskListVm)
+        public async Task<IActionResult> Create([FromBody] TaskListViewModel taskListVm)
         {
             try
             {
@@ -64,7 +64,7 @@ namespace GoogleTaskClone.Web.Controllers
                 if (newList == null)
                     return Json(new { success = false, message = "Failed to create task list" });
 
-                var newListVm = new TaskListVm
+                var newListVm = new TaskListViewModel
                 {
                     Id = newList.Id,
                     Name = newList.Name,
@@ -75,13 +75,13 @@ namespace GoogleTaskClone.Web.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error creating task list: {ex.Message}");
+                
                 return Json(new { success = false, message = ex.Message });
             }
         }
         //Update method
         [HttpPost]
-        public async Task<IActionResult> Update([FromBody] TaskListVm vm)
+        public async Task<IActionResult> Update([FromBody] TaskListViewModel vm)
         {
             try
             {
@@ -131,7 +131,7 @@ namespace GoogleTaskClone.Web.Controllers
                     return Json(new { success = false, message = "Task list not found" });
 
                 var tasks = await _taskService.GetTasksByListIdAsync(id);
-                var taskListVm = new TaskListVm
+                var taskListVm = new TaskListViewModel
                 {
                     Id = taskList.Id,
                     Name = taskList.Name,
@@ -144,6 +144,28 @@ namespace GoogleTaskClone.Web.Controllers
             {
                 return Json(new { success = false, message = ex.Message });
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllPartial()
+        {
+            var lists = await _taskListService.GetAllListsAsync();
+
+            var vm = new List<TaskListViewModel>();
+
+            foreach (var list in lists)
+            {
+                var tasks = await _taskService.GetTasksByListIdAsync(list.Id);
+
+                vm.Add(new TaskListViewModel
+                {
+                    Id = list.Id,
+                    Name = list.Name,
+                    TaskCount = tasks.Count
+                });
+            }
+
+            return PartialView("_TaskListsPartial", vm);
         }
     }
 }

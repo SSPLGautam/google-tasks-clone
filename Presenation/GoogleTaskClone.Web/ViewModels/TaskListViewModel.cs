@@ -1,6 +1,6 @@
 ﻿namespace GoogleTaskClone.Web.ViewModels
 {
-    public class TaskListVm
+    public class TaskListViewModel
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;

@@ -1,198 +1,131 @@
-﻿@model List<GoogleTaskClone.Web.ViewModels.TaskVm>
+﻿@model List<GoogleTaskClone.Web.ViewModels.TaskViewModel>
 @Html.AntiForgeryToken()
+
 @{
-   
     ViewData["Title"] = "Google Tasks Clone";
     Layout = "~/Views/Shared/_Layout.cshtml";
-    var taskLists = ViewBag.TaskLists as List<GoogleTaskClone.Web.ViewModels.TaskListVm>;
-    var selectedListId = ViewBag.SelectedListId;
 }
 
 <div class="container-fluid">
     <div class="row g-0">
-       @* SideBar of List *@
-        <div class="col-md-3 bg-light" style="height: calc(100vh - 56px); overflow-y: auto;">
+
+        <div class="col-md-3 bg-light sidebar">
+
             <div class="p-3">
+
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="mb-0">Task Lists</h5>
-                    <button type="button" class="btn btn-sm btn-primary" id="btnAddTaskList">
-                        <i class="bi bi-plus-lg"></i> New List
+
+                    <button class="btn btn-sm btn-primary" id="btnAddTaskList">
+                        + New
                     </button>
                 </div>
+
+              
                 <div id="taskListsContainer">
-                    @if (taskLists != null && taskLists.Any())
-                    {
-                        foreach (var list in taskLists)
-                        {
-                            <div class="task-list-item mb-2 p-2 rounded @(selectedListId == list.Id ? "bg-primary text-white" : "bg-white")"
-                                 data-list-id="@list.Id"
-                                 data-list-name="@list.Name">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="flex-grow-1" style="cursor: pointer;" onclick="selectTaskList(@list.Id, '@list.Name')">
-                                        <i class="bi bi-folder me-2"></i>
-                                        <span>@list.Name</span>
-                                        <small class="text-muted ms-2">(@list.TaskCount)</small>
-                                    </div>
-                                    <div>
-                                        <button class="edit-list btn btn-sm btn-link text-secondary"
-                                                data-id="@list.Id"
-                                                data-name="@list.Name">
-                                            <i class="bi bi-pencil"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-link text-danger delete-list" data-id="@list.Id" data-name="@list.Name">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-                    }
-                    else
-                    {
-                        <div class="text-center text-muted py-4">
-                            <i class="bi bi-folder2-open" style="font-size: 2rem;"></i>
-                            <p class="mt-2 mb-0">No task lists</p>
-                            <small>Click "New List" to create one</small>
-                        </div>
-                    }
+                   
                 </div>
+
             </div>
+
         </div>
 
-     @* Main Content *@
-        <div class="col-md-9 bg-white" style="height: calc(100vh - 56px); overflow-y: auto;">
+      
+        <div class="col-md-9 main-content">
+
             <div class="p-4">
+
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h3 id="selectedListTitle" class="mb-0">
-                        @if (selectedListId > 0 && taskLists != null)
-                        {
-                            var selectedList = taskLists.FirstOrDefault(l => l.Id == selectedListId);
-                            @selectedList?.Name
-                        }
-                        else
-                        {
-                            @:Select a task list
-                        }
+
+                    <h3 id="selectedListTitle">
+                        Select a list
                     </h3>
-                    <button type="button" class="btn btn-success" id="btnAddTask" @(selectedListId > 0 ? "" : "disabled")>
-                        <i class="bi bi-plus-lg"></i> Add Task
+
+                    <button class="btn btn-success" id="btnAddTask" >
+                        + Add Task
                     </button>
+
+                </div>
+                        
+              
+                <div id="tasksContainer">
+                    <div class="text-center text-muted py-5">
+                        <p>Select a task list to view tasks</p>
+                    </div>
                 </div>
 
-                <div id="tasksContainer">
-                    @if (Model != null && Model.Any())
-                    {
-                        await Html.RenderPartialAsync("_TaskList", Model);
-                    }
-                    else
-                    {
-                        <div class="text-center text-muted py-5">
-                            <i class="bi bi-check2-square" style="font-size: 3rem;"></i>
-                            <p class="mt-3 mb-0">No tasks in this list</p>
-                            <small>Click "Add Task" to create one</small>
-                        </div>
-                    }
-                </div>
             </div>
+
         </div>
+
     </div>
 </div>
-
-<!-- Task List Modal -->
+  @* modal  Create Task list *@
 <div class="modal fade" id="taskListModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
+
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="taskListModalTitle">Create Task List</h5>
+                <h5 class="modal-title">Create Task List</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
+
             <div class="modal-body">
-                <input type="hidden" id="listId" />
-                <div class="mb-3">
-                    <label for="listName" class="form-label">List Name</label>
-                    <input type="text" class="form-control" id="listName" placeholder="Enter list name" />
-                </div>
+                <input type="text" id="listName" class="form-control" placeholder="Enter list name" />
             </div>
+
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="saveTaskList">Save</button>
+                <button class="btn btn-primary" id="saveTaskList">Save</button>
             </div>
+
         </div>
     </div>
 </div>
 
-@* Task Modal  *@
+@* TASK MODAL *@
+@* TASK MODAL *@
 <div class="modal fade" id="taskModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
+
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title" id="taskModalTitle">Add Task</h5>
+                <h5 class="modal-title">Add Task</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <input type="hidden" id="taskId" />
-                <input type="hidden" id="currentTaskListId" />
-                <div class="mb-3">
-                    <label for="taskTitle" class="form-label">Title *</label>
-                    <input type="text" class="form-control" id="taskTitle" placeholder="Enter task title" />
-                </div>
-                <div class="mb-3">
-                    <label for="taskDescription" class="form-label">Description</label>
-                    <textarea class="form-control" id="taskDescription" rows="3" placeholder="Enter description"></textarea>
-                </div>
-                <div class="mb-3">
-                    <label for="taskDueDate" class="form-label">Due Date</label>
-                    <input type="date" class="form-control" id="taskDueDate" />
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-success" id="saveTask">Save Task</button>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title">Confirm Delete</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
+         
             <div class="modal-body">
-                <p id="deleteMessage"></p>
-                <input type="hidden" id="deleteId" />
-                <input type="hidden" id="deleteType" />
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-danger" id="confirmDelete">Delete</button>
-            </div>
-        </div>
-    </div>
-</div>
-@* EditListName  Modal Popup *@
-<div class="modal fade" id="editModal" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Edit Name</h5>
-            </div>
-            <div class="modal-body">
-             
-                <input type="hidden" id="modalListId">
+
+               
+
+         
+                <input type="text" id="taskTitle" class="form-control mb-2" placeholder="Title" />
+
+               
+                <textarea id="taskDescription" class="form-control mb-2" placeholder="Description"></textarea>
+
               
-                <input type="text" id="modalListName" class="form-control">
+                <input type="date" id="taskDueDate" class="form-control" />
+                <div class="mb-2">
+                    <label class="form-label">Select List</label>
+                    <select id="taskListDropdownModal" class="form-select">
+                        <option value="">-- Select List --</option>
+                    </select>
+                </div>
             </div>
+
+            
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" id="saveEdit">Rename</button>
+                <button class="btn btn-success" id="saveTask">Save Task</button>
             </div>
+
         </div>
     </div>
 </div>
-
 
 @section Scripts {
     <script src="~/js/task.js"></script>
 }
+
+
+

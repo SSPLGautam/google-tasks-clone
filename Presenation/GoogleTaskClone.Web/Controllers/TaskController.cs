@@ -16,13 +16,13 @@ namespace GoogleTaskClone.Web.Controllers
             _taskListService = taskListService;
         }
 
-     //Get Methood Index
+        //Get Methood Index
         public async Task<IActionResult> Index(int? listId)
         {
             var taskLists = await _taskListService.GetAllListsAsync();
 
-            
-            var taskListVms = taskLists.Select(l => new TaskListVm
+
+            var taskListVms = taskLists.Select(l => new TaskListViewModel
             {
                 Id = l.Id,
                 Name = l.Name,
@@ -35,7 +35,7 @@ namespace GoogleTaskClone.Web.Controllers
             if (listId.HasValue && listId.Value > 0)
             {
                 var tasks = await _taskService.GetTasksByListIdAsync(listId.Value);
-                var taskVms = tasks.Select(t => new TaskVm
+                var taskVms = tasks.Select(t => new TaskViewModel
                 {
                     Id = t.Id,
                     Title = t.Title,
@@ -49,7 +49,7 @@ namespace GoogleTaskClone.Web.Controllers
                 return View(taskVms);
             }
 
-            return View(new List<TaskVm>());
+            return View(new List<TaskViewModel>());
         }
 
         // GetTasks
@@ -59,7 +59,7 @@ namespace GoogleTaskClone.Web.Controllers
             try
             {
                 var tasks = await _taskService.GetTasksByListIdAsync(listId);
-                var taskVms = tasks.Select(t => new TaskVm
+                var taskVms = tasks.Select(t => new TaskViewModel
                 {
                     Id = t.Id,
                     Title = t.Title,
@@ -81,7 +81,7 @@ namespace GoogleTaskClone.Web.Controllers
         //CreateTask
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([FromBody] TaskVm taskVm)
+        public async Task<IActionResult> Create([FromBody] TaskViewModel taskVm)
         {
             try
             {
@@ -111,31 +111,83 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-          //UpdateTask 
+
+
+       
+        [HttpGet]
+        public async Task<IActionResult> GetTasksByTaskListId(int id)
+        {
+            var tasks = await _taskService.GetTasksByListIdAsync(id);
+
+            var taskVms = tasks.Select(t => new TaskViewModel
+            {
+                Id = t.Id,
+                Title = t.Title,
+                Description = t.Description,
+                DueDate = t.DueDate,
+                TaskListId = t.TaskListId,
+                IsCompleted = t.IsCompleted,
+                IsStarred = t.IsStarred
+            }).ToList();
+
+            return Json(new { success = true, data = taskVms });
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> GetTasksByMultipleLists([FromBody] List<int> listIds)
+        {
+            var result = new List<object>();
+
+            foreach (var id in listIds)
+            {
+                var list = await _taskListService.GetListByIdAsync(id);
+                var tasks = await _taskService.GetTasksByListIdAsync(id);
+
+                result.Add(new
+                {
+                    ListId = list.Id,
+                    ListName = list.Name,
+                    Tasks = tasks.Select(t => new TaskViewModel
+                    {
+                        Id = t.Id,
+                        Title = t.Title,
+                        Description = t.Description,
+                        DueDate = t.DueDate,
+                        TaskListId = t.TaskListId,
+                        IsCompleted = t.IsCompleted,
+                        IsStarred = t.IsStarred
+                    }).ToList()
+                });
+            }
+
+            return Json(new { success = true, data = result });
+        }
+        //UpdateTask 
         [HttpPut]
-        public async Task<IActionResult> Update(int id, [FromBody] TaskVm taskVm)
+        public async Task<IActionResult> Update(int id, [FromBody] TaskViewModel taskVm)
         {
             try
             {
                 if (id != taskVm.Id)
                     return Json(new { success = false, message = "ID mismatch" });
 
-               
+
                 var tasks = await _taskService.GetAllTasksAsync();
                 var existingTask = tasks.FirstOrDefault(t => t.Id == id);
 
                 if (existingTask == null)
                     return Json(new { success = false, message = "Task not found" });
 
-           
+
                 existingTask.Title = taskVm.Title;
                 existingTask.Description = taskVm.Description;
                 existingTask.DueDate = (DateTime)taskVm.DueDate;
 
-             
+
                 await _taskService.AddTaskAsync(existingTask);
 
-                var updatedTaskVm = new TaskVm
+                var updatedTaskVm = new TaskViewModel
                 {
                     Id = existingTask.Id,
                     Title = existingTask.Title,
@@ -169,7 +221,7 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
-           //CompleteTaskToggle
+        //CompleteTaskToggle
         [HttpPost]
         public async Task<IActionResult> ToggleComplete(int id)
         {
@@ -199,6 +251,25 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetTasksPartial(int listId)
+        {
+            var tasks = await _taskService.GetTasksByListIdAsync(listId);
+
+            var vm = tasks.Select(t => new TaskViewModel
+            {
+                Id = t.Id,
+                Title = t.Title,
+                Description = t.Description,
+                DueDate = t.DueDate,
+                TaskListId = t.TaskListId,
+                IsCompleted = t.IsCompleted,
+                IsStarred = t.IsStarred
+            }).ToList();
+
+            return PartialView("_TaskListPartial", vm);
+        }
+
         //Get TaskBy Id methood
         [HttpGet]
         public async Task<IActionResult> GetTask(int id)
@@ -211,7 +282,7 @@ namespace GoogleTaskClone.Web.Controllers
                 if (task == null)
                     return Json(new { success = false, message = "Task not found" });
 
-                var taskVm = new TaskVm
+                var taskVm = new TaskViewModel
                 {
                     Id = task.Id,
                     Title = task.Title,
