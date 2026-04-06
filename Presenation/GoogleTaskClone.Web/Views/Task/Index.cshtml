@@ -1,130 +1,173 @@
-﻿@model List<GoogleTaskClone.Web.ViewModels.TaskViewModel>
+﻿@model List<GoogleTaskClone.Web.ViewModels.TaskListViewModel>
 @Html.AntiForgeryToken()
 
 @{
-    ViewData["Title"] = "Google Tasks Clone";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewData["Title"] = "Google Tasks Clone";
+	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <div class="container-fluid">
-    <div class="row g-0">
+	<div class="row g-0">
+		<div class="col-md-3 bg-light sidebar">
 
-        <div class="col-md-3 bg-light sidebar">
+			<div class="p-3">
 
-            <div class="p-3">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h5 class="mb-0">Task Lists</h5>
 
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="mb-0">Task Lists</h5>
+					<button class="btn btn-sm btn-primary" id="btnAddTaskList">
+						+ New
+					</button>
+				</div>
 
-                    <button class="btn btn-sm btn-primary" id="btnAddTaskList">
-                        + New
-                    </button>
-                </div>
 
-              
-                <div id="taskListsContainer">
-                   
-                </div>
 
-            </div>
+				<div class="mb-2">
 
-        </div>
+					<div class="sidebar-item all-task p-2 rounded" style="cursor:pointer;">
+						<i class="bi bi-list-task"></i> All Tasks
+					</div>
 
-      
-        <div class="col-md-9 main-content">
+					<div class="sidebar-item starred-filter p-2 rounded" style="cursor:pointer;">
+						⭐ Starred
+					</div>
 
-            <div class="p-4">
+				</div>
 
-                <div class="d-flex justify-content-between align-items-center mb-4">
+				@if (Model.Any())
+				{
+					<div id="taskListsContainer">
+						@await Html.PartialAsync("/Views/TaskList/_taskListsPartial.cshtml", Model)
+					</div>
+				}
 
-                    <h3 id="selectedListTitle">
-                        Select a list
-                    </h3>
+			</div>
 
-                    <button class="btn btn-success" id="btnAddTask" >
-                        + Add Task
-                    </button>
+		</div>
 
-                </div>
-                        
-              
-                <div id="tasksContainer">
-                    <div class="text-center text-muted py-5">
-                        <p>Select a task list to view tasks</p>
-                    </div>
-                </div>
+		<div class="col-md-9 main-content">
 
-            </div>
+			<div class="p-4">
 
-        </div>
+				<div class="d-flex justify-content-between align-items-center mb-4">
 
-    </div>
+					<h3 id="selectedListTitle">
+						All Tasks
+					</h3>
+
+					<button class="btn btn-success" id="btnAddTask">
+						+ Add Task
+					</button>
+
+				</div>
+
+
+				<div id="tasksContainer">
+					<div class="text-center text-muted py-5">
+						<p>All lists are hidden, please select a list to see tasks</p>
+					</div>
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
 </div>
-  @* modal  Create Task list *@
+@* modal  Create Task list *@
 <div class="modal fade" id="taskListModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
+	<div class="modal-dialog">
+		<div class="modal-content">
 
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Create Task List</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
+			<div class="modal-header bg-primary text-white">
+				<h5 class="modal-title">Create Task List</h5>
+				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+			</div>
 
-            <div class="modal-body">
-                <input type="text" id="listName" class="form-control" placeholder="Enter list name" />
-            </div>
+			<div class="modal-body">
+				<input type="text" id="listName" class="form-control" placeholder="Enter list name" />
+			</div>
 
-            <div class="modal-footer">
-                <button class="btn btn-primary" id="saveTaskList">Save</button>
-            </div>
+			<div class="modal-footer">
+				<button class="btn btn-primary" id="saveTaskList">Save</button>
+			</div>
 
-        </div>
-    </div>
+		</div>
+	</div>
 </div>
 
-@* TASK MODAL *@
+
 @* TASK MODAL *@
 <div class="modal fade" id="taskModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
+	<div class="modal-dialog">
+		<div class="modal-content">
 
-            <div class="modal-header bg-success text-white">
-                <h5 class="modal-title">Add Task</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
+			<div class="modal-header bg-success text-white">
+				<h5 class="modal-title">Add Task</h5>
+				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+			</div>
 
-         
-            <div class="modal-body">
 
-               
+			<div class="modal-body">
 
-         
-                <input type="text" id="taskTitle" class="form-control mb-2" placeholder="Title" />
 
-               
-                <textarea id="taskDescription" class="form-control mb-2" placeholder="Description"></textarea>
 
-              
-                <input type="date" id="taskDueDate" class="form-control" />
-                <div class="mb-2">
-                    <label class="form-label">Select List</label>
-                    <select id="taskListDropdownModal" class="form-select">
-                        <option value="">-- Select List --</option>
-                    </select>
-                </div>
-            </div>
 
-            
-            <div class="modal-footer">
-                <button class="btn btn-success" id="saveTask">Save Task</button>
-            </div>
+				<input type="text" id="taskTitle" class="form-control mb-2" placeholder="Title" />
 
-        </div>
-    </div>
+
+				<textarea id="taskDescription" class="form-control mb-2" placeholder="Description"></textarea>
+
+
+				<input type="date" id="taskDueDate" class="form-control" />
+				<div class="mb-2">
+					<label class="form-label">Select List</label>
+					<select id="taskListDropdownModal" class="form-select">
+						<option value="">-- Select List --</option>
+					</select>
+				</div>
+			</div>
+
+
+			<div class="modal-footer">
+				<button class="btn btn-success" id="saveTask">Save Task</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+@* modal pop for rename lists *@
+
+<div class="modal fade" id="renameListModal" tabindex="-1">
+	<div class="modal-dialog">
+		<div class="modal-content">
+
+			<div class="modal-header bg-primary text-white">
+				<h5 class="modal-title">Rename List</h5>
+				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+			</div>
+
+			<div class="modal-body">
+				<input type="hidden" id="renameListId" />
+
+				<div class="mb-3">
+					<label class="form-label">New Name</label>
+					<input type="text" id="renameListName" class="form-control" placeholder="Enter new name" />
+				</div>
+			</div>
+
+			<div class="modal-footer">
+				<button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+				<button class="btn btn-primary" id="saveRenameBtn">Rename</button>
+			</div>
+
+		</div>
+	</div>
 </div>
 
 @section Scripts {
-    <script src="~/js/task.js"></script>
+	<script src="~/js/task.js"></script>
 }
 
 

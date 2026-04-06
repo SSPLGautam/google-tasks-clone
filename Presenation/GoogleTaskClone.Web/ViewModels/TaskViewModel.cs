@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using GoogleTask.Core.Domain;
 
 namespace GoogleTaskClone.Web.ViewModels
 {
@@ -20,5 +21,7 @@ namespace GoogleTaskClone.Web.ViewModels
 
         public bool IsCompleted { get; set; }
         public bool IsStarred { get; set; }
+
+        public TaskList TaskList { get; set; }
     }
 }

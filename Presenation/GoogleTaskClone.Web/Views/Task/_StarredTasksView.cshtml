@@ -1,0 +1,60 @@
+﻿@using GoogleTaskClone.Web.ViewModels
+@model List<TaskViewModel>
+
+@{
+	var taskGroups = Model.GroupBy(g => g.TaskListId);
+}
+
+@if (taskGroups == null || !taskGroups.Any())
+{
+	<div class="text-center text-muted py-5">
+		<p>No tasks</p>
+	</div>
+}
+else
+{
+	foreach (var group in taskGroups)
+	{
+		<div class="mb-4">
+
+			<h5 class="mb-2 text-primary">
+			</h5>
+
+			@foreach (var task in group.ToList())
+			{
+				<div class="task-card d-flex justify-content-between align-items-center p-3 mb-2 shadow-sm rounded bg-white">
+
+					<div>
+						<input type="checkbox"
+							   class="task-checkbox me-2"
+							   data-task-id="@task.Id"
+							   @(task.IsCompleted ? "checked" : "") />
+
+						<span class="@(task.IsCompleted ? "text-decoration-line-through text-muted" : "")">
+							@task.Title
+						</span>
+
+						<div class="small text-muted">@task.Description</div>
+						<div class="small text-muted">
+							@(task.DueDate?.ToString("yyyy-MM-dd"))
+						</div>
+					</div>
+
+					<div>
+						<button class="star-task btn btn-sm"
+								data-task-id="@task.Id">
+							<i class="@(task.IsStarred ? "bi bi-star-fill text-warning" : "bi bi-star")"></i>
+						</button>
+
+						<button class="delete-task btn btn-sm btn-outline-danger"
+								data-task-id="@task.Id">
+							<i class="bi bi-trash"></i>
+						</button>
+					</div>
+
+				</div>
+			}
+
+		</div>
+	}
+}

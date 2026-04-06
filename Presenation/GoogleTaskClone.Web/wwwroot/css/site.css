@@ -91,13 +91,13 @@ body {
 }
 
 /* Scrollbar Styles */
-::-webkit-scrollbar {
+/*::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: #28a745;
     border-radius: 4px;
 }
 
@@ -108,7 +108,7 @@ body {
 
     ::-webkit-scrollbar-thumb:hover {
         background: #555;
-    }
+    }*/
 
 /* Responsive Styles */
 @media (max-width: 768px) {

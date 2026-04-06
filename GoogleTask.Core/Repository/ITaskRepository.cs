@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using GoogleTask.Core.Domain;
 
-namespace GoogleTask.Core.Data;
+namespace GoogleTask.Core.Repository;
 
 public  interface ITaskRepository
 {

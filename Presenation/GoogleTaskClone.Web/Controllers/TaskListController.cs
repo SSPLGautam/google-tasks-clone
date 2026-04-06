@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GoogleTaskClone.Web.Controllers
 {
+
     public class TaskListController : Controller
     {
         private readonly ITaskListService _taskListService;
@@ -22,7 +23,7 @@ namespace GoogleTaskClone.Web.Controllers
         {
             try
             {
-                var taskLists = await _taskListService.GetAllListsAsync();
+                var taskLists = await _taskListService.GetAllListsAsync(true);
                 var taskListVms = new List<TaskListViewModel>();
 
                 foreach (var list in taskLists)
@@ -58,7 +59,7 @@ namespace GoogleTaskClone.Web.Controllers
 
                 await _taskListService.AddListAsync(taskListVm.Name);
 
-                var lists = await _taskListService.GetAllListsAsync();
+                var lists = await _taskListService.GetAllListsAsync(true);
                 var newList = lists.FirstOrDefault(l => l.Name == taskListVm.Name);
 
                 if (newList == null)
@@ -109,15 +110,16 @@ namespace GoogleTaskClone.Web.Controllers
         [HttpDelete]
         public async Task<IActionResult> Delete(int id)
         {
-            try
+            var list = await _taskListService.GetListByIdAsync(id);
+
+            if (list.Name == "My Tasks")
             {
-                await _taskListService.DeleteListAsync(id);
-                return Json(new { success = true, message = "Task list deleted successfully" });
+                return Json(new { success = false, message = "Cannot delete default list" });
             }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, message = ex.Message });
-            }
+
+            await _taskListService.DeleteListAsync(id);
+
+            return Json(new { success = true });
         }
 
         // GetListById methood
@@ -149,7 +151,7 @@ namespace GoogleTaskClone.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllPartial()
         {
-            var lists = await _taskListService.GetAllListsAsync();
+            var lists = await _taskListService.GetAllListsAsync(true);
 
             var vm = new List<TaskListViewModel>();
 

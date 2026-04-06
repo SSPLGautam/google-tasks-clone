@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using GoogleTask.Core.Data;
-using GoogleTask.Core.Repository;
+﻿using GoogleTask.Core.Repository;
 using GooglTask.Data.Repositories;
 
 namespace GooglTask.Data.Repository

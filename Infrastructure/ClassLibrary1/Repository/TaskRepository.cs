@@ -1,7 +1,5 @@
-﻿using GoogleTask.Core.Data;
-using GoogleTask.Core.Domain;
+﻿using GoogleTask.Core.Domain;
 using GoogleTask.Core.Repository;
-using GooglTask.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace GooglTask.Data.Repositories

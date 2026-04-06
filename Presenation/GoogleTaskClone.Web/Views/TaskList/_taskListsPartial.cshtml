@@ -1,43 +1,48 @@
 ﻿@model List<GoogleTaskClone.Web.ViewModels.TaskListViewModel>
-
+@* sidebar lists of list show as like my task, fff,gggggg *@
 @foreach (var list in Model)
 {
-    <div class="task-list-item mb-2 p-2 rounded bg-white"
-         data-list-id="@list.Id">
+	<div class="task-list-item mb-2 p-2 rounded bg-primary"
+		 data-list-id="@list.Id">
 
-        <div class="d-flex justify-content-between align-items-center">
+		<div class="d-flex justify-content-between align-items-center">
 
-            <div class="flex-grow-1">
+			<div class="flex-grow-1">
 
-                <input type="checkbox"
-                       class="list-checkbox me-2"
-                       data-id="@list.Id" />
+				<input type="checkbox"
+					   id="task-list-@list.Id"
+					   name="task-list-@list.Id"
+					   class="list-checkbox me-2"
+					   value="@list.Id"
+					   data-id="@list.Id" />
 
-                <span class="list-name"
-                      data-id="@list.Id"
-                      data-name="@list.Name"
-                      style="cursor:pointer;">
-                    @list.Name
-                </span>
-                   
-                <small class="text-muted ms-2">(@list.TaskCount)</small>
-            </div>
+				<label class="list-name p-2"
+					   for="task-list-@list.Id"
+					   data-id="@list.Id"
+					   style="cursor:pointer;">
+					@list.Name
 
-            <div>
-                <button class="edit-list btn btn-sm btn-link text-secondary"
-                        data-id="@list.Id"
-                        data-name="@list.Name">
-                    <i class="fa-solid fa-pencil"></i>
-                </button>
-                   
-                <button class="delete-list btn btn-sm btn-link text-danger"
-                        data-id="@list.Id">
-                    ❌
-                </button>
-            </div>
-            
-        </div>
-    </div>
+					<small class="text-muted ms-2">(@list.TaskCount)</small>
+				</label>
+			</div>
+
+			<div>
+				<button class="edit-list btn btn-sm btn-link text-secondary"
+						data-id="@list.Id"
+						data-name="@list.Name">
+					<i class="bi bi-pencil"></i>
+				</button>
+
+				@if (list.Name != "My Tasks")
+				{
+					<button class="delete-list btn btn-sm btn-link text-danger"
+							data-id="@list.Id">
+						<i class="bi bi-trash"></i>
+					</button>
+				}
+			</div>
+
+		</div>
+	</div>
 }
 
-           

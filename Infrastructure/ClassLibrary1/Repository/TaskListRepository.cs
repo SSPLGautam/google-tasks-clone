@@ -14,9 +14,16 @@ namespace GooglTask.Data.Repository
             _context = context;
         }
 
-        public async Task<List<TaskList>> GetAllAsync()
+        public async Task<List<TaskList>> GetAllAsync(bool includeTasks = false)
         {
-            return await _context.TaskLists.ToListAsync();
+            var query =  _context.TaskLists.AsQueryable();
+
+            if (includeTasks)
+            {
+                query =  query.Include(t => t.Tasks);
+            }
+
+            return await query.ToListAsync();
         }
 
         public async Task<TaskList> GetByIdAsync(int id)

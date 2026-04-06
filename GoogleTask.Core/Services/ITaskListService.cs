@@ -7,7 +7,7 @@ namespace GoogleTask.Core.Services
 {
     public interface ITaskListService
     {
-        Task<List<TaskList>> GetAllListsAsync();
+        Task<List<TaskList>> GetAllListsAsync(bool includeTasks);
         Task<TaskList> GetListByIdAsync(int id);
 
         Task AddListAsync(string name);

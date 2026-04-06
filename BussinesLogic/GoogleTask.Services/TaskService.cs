@@ -1,13 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using GoogleTask.Core.Data;
+﻿using GoogleTask.Core.Repository;
 using GoogleTask.Core.Domain;
 using GoogleTask.Core.Services;
 
 namespace GoogleTask.Services
 {
-    public class TaskService: ITaskService
+    public class TaskService : ITaskService
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -51,6 +48,7 @@ namespace GoogleTask.Services
                 await _unitOfWork.SaveChangesAsync();
             }
         }
+
 
         public async Task ToggleStarAsync(int id)
         {

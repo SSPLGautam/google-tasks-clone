@@ -1,45 +1,57 @@
-﻿@model List<GoogleTaskClone.Web.ViewModels.TaskViewModel>
+﻿@model List<dynamic>
 
 @if (Model == null || !Model.Any())
 {
-    <div class="text-center text-muted py-5">
-        <p>No tasks</p>
-    </div>
+	<div class="text-center text-muted py-5">
+		<p>No tasks</p>
+	</div>
 }
 else
 {
-    foreach (var task in Model)
-    {
-        <div class="task-card d-flex justify-content-between align-items-center p-3 mb-2 shadow-sm rounded bg-white">
+	foreach (var group in Model)
+	{
+		<div class="mb-4">
 
-            <div>
-                <input type="checkbox"
-                       class="task-checkbox me-2"
-                       data-task-id="@task.Id"
-                       @(task.IsCompleted ? "checked" : "") />
 
-                <span class="@(task.IsCompleted ? "text-decoration-line-through text-muted" : "")">
-                    @task.Title
-                </span>
+			<h5 class="mb-2 text-primary">
+				@group.ListName
+			</h5>
 
-                <div class="small text-muted">@task.Description</div>
-                <div class="small text-muted">
-                    @(task.DueDate?.ToString("yyyy-MM-dd"))
-                </div>
-            </div>
+			@foreach (var task in group.Tasks)
+			{
+				<div class="task-card d-flex justify-content-between align-items-center p-3 mb-2 shadow-sm rounded bg-white">
 
-            <div>
-                <button class="star-task btn btn-sm"
-                        data-task-id="@task.Id">
-                    @(task.IsStarred ? "⭐" : "☆")
-                </button>
+					<div>
+						<input type="checkbox"
+							   class="task-checkbox me-2"
+							   data-task-id="@task.Id"
+							   @(task.IsCompleted ? "checked" : "") />
 
-                <button class="delete-task btn btn-sm btn-outline-danger"
-                        data-task-id="@task.Id">
-                    X
-                </button>
-            </div>
+						<span class="@(task.IsCompleted ? "text-decoration-line-through text-muted" : "")">
+							@task.Title
+						</span>
 
-        </div>
-    }
+						<div class="small text-muted">@task.Description</div>
+						<div class="small text-muted">
+							@(task.DueDate?.ToString("yyyy-MM-dd"))
+						</div>
+					</div>
+
+					<div>
+						<button class="star-task btn btn-sm"
+								data-task-id="@task.Id">
+							<i class="@(task.IsStarred ? "bi bi-star-fill text-warning" : "bi bi-star")"></i>
+						</button>
+
+						<button class="delete-task btn btn-sm btn-outline-danger"
+								data-task-id="@task.Id">
+							<i class="bi bi-trash"></i>
+						</button>
+					</div>
+
+				</div>
+			}
+
+		</div>
+	}
 }
