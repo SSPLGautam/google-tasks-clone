@@ -1,15 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using GoogleTask.Core.Repository;
+
 
 namespace GoogleTask.Core.Repository
 {
     public interface IUnitOfWork
     {
-        ITaskRepository Tasks { get;  }
-        ITaskListRepository TaskLists { get; }
-
+        ITaskRepository TasksRepository { get;  }
+        ITaskListRepository TaskListsRepository { get; }
+        ITaskStarredRepository TaskStarredsRepository { get; }
         Task<int> SaveChangesAsync();
 
     }

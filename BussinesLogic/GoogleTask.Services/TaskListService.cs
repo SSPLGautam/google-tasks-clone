@@ -13,7 +13,7 @@ namespace GoogleTask.Services
         public TaskListService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
-            _taskListRepository = unitOfWork.TaskLists;
+            _taskListRepository = unitOfWork.TaskListsRepository;
         }
 
         public async Task<List<TaskList>> GetAllListsAsync(bool includeTasks)
@@ -53,11 +53,10 @@ namespace GoogleTask.Services
         }
         public async Task DeleteListAsync(int id)
         {
-            var list = await _unitOfWork.TaskLists.GetByIdAsync(id);
 
             if (list != null)
             {
-                _unitOfWork.TaskLists.Delete(list);
+                _unitOfWork.TaskListsRepository.Delete(list);
                 await _unitOfWork.SaveChangesAsync();
             }
         }

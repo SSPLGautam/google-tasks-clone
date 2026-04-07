@@ -90,25 +90,7 @@ body {
     border-top: none;
 }
 
-/* Scrollbar Styles */
-/*::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
 
-::-webkit-scrollbar-track {
-    background: #28a745;
-    border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 4px;
-}
-
-    ::-webkit-scrollbar-thumb:hover {
-        background: #555;
-    }*/
 
 /* Responsive Styles */
 @media (max-width: 768px) {
@@ -199,3 +181,31 @@ body {
     .opacity-75:hover {
         opacity: 1;
     }
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden; /* prevent double scroll */
+}
+
+.container-fluid,
+.row {
+    height: 100%;
+}
+
+/* Sidebar scroll */
+.sidebar {
+    height: 100vh;
+    overflow-y: auto;
+    border-right: 1px solid #ddd;
+}
+
+/* Main content scroll */
+.main-content {
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* Tasks container spacing */
+#tasksContainer {
+    min-height: 300px;
+}

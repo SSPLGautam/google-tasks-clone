@@ -14,6 +14,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<ITaskListService, TaskListService>();
+builder.Services.AddScoped<IStarredTask, StarredTask>();    
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

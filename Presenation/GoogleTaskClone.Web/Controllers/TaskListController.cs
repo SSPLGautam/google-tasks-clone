@@ -8,15 +8,18 @@ namespace GoogleTaskClone.Web.Controllers
 
     public class TaskListController : Controller
     {
+        #region Fields
         private readonly ITaskListService _taskListService;
         private readonly ITaskService _taskService;
-
+        #endregion
+        #region Constructor
         public TaskListController(ITaskListService taskListService, ITaskService taskService)
         {
             _taskListService = taskListService;
             _taskService = taskService;
         }
-
+        #endregion
+        #region List Methods
         //GetAllLists 
         [HttpGet]
         public async Task<IActionResult> GetAll()
@@ -170,4 +173,5 @@ namespace GoogleTaskClone.Web.Controllers
             return PartialView("_TaskListsPartial", vm);
         }
     }
+        #endregion
 }

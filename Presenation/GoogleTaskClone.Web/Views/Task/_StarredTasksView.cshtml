@@ -2,7 +2,7 @@
 @model List<TaskViewModel>
 
 @{
-	var taskGroups = Model.GroupBy(g => g.TaskListId);
+	var taskGroups = Model?.GroupBy(g => g.TaskListId) ?? new List<IGrouping<int, TaskViewModel>>();
 }
 
 @if (taskGroups == null || !taskGroups.Any())
@@ -29,7 +29,6 @@ else
 							   class="task-checkbox me-2"
 							   data-task-id="@task.Id"
 							   @(task.IsCompleted ? "checked" : "") />
-
 						<span class="@(task.IsCompleted ? "text-decoration-line-through text-muted" : "")">
 							@task.Title
 						</span>
@@ -39,13 +38,13 @@ else
 							@(task.DueDate?.ToString("yyyy-MM-dd"))
 						</div>
 					</div>
-
+					          
 					<div>
 						<button class="star-task btn btn-sm"
 								data-task-id="@task.Id">
 							<i class="@(task.IsStarred ? "bi bi-star-fill text-warning" : "bi bi-star")"></i>
 						</button>
-
+						                     
 						<button class="delete-task btn btn-sm btn-outline-danger"
 								data-task-id="@task.Id">
 							<i class="bi bi-trash"></i>

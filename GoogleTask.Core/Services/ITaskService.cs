@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 using GoogleTask.Core.Domain;
 
 namespace GoogleTask.Core.Services

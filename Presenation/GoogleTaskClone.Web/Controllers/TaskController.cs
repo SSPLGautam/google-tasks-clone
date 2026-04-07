@@ -7,15 +7,21 @@ namespace GoogleTaskClone.Web.Controllers
 {
     public class TaskController : Controller
     {
+        #region Fields
         private readonly ITaskService _taskService;
         private readonly ITaskListService _taskListService;
-
-        public TaskController(ITaskService taskService, ITaskListService taskListService)
+        private readonly IStarredTask _starredTaskService;
+        #endregion
+        #region Constructor
+        public TaskController(ITaskService taskService, ITaskListService taskListService, IStarredTask starredTaskService)
         {
             _taskService = taskService;
             _taskListService = taskListService;
+            _starredTaskService = starredTaskService;
         }
+        #endregion
 
+        #region Task List Methods
         //Get Methood Index
         public async Task<IActionResult> Index(int? listId)
         {
@@ -29,32 +35,10 @@ namespace GoogleTaskClone.Web.Controllers
                 TaskCount = l.Tasks?.Count ?? 0
             }).ToList();
 
-            /*// my list goes to sidebar ok..
-            ViewBag.TaskLists = taskListVms;
-            //  now we select and cheack ki uuser n konse list select ki h ...
-            ViewBag.SelectedListId = listId ?? (taskListVms.Any() ? taskListVms.First().Id : 0);
-            //  now we cheack listId is exsit or not 
-            if (listId.HasValue && listId.Value > 0)
-            {
-                var tasks = await _taskService.GetTasksByListIdAsync(listId.Value);
-            // we get task from db and now we convert db model to viewmodel...
-                var taskVms = tasks.Select(t => new TaskViewModel
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    DueDate = t.DueDate,
-                    TaskListId = t.TaskListId,
-                    IsCompleted = t.IsCompleted,
-                    IsStarred = t.IsStarred
-                }).ToList();
 
-                return View(taskVms);
-            }*/
 
             return View(taskListVms);
         }
-
         // GetTasks
         [HttpGet]
         public async Task<IActionResult> GetTasks(int listId)
@@ -108,7 +92,6 @@ namespace GoogleTaskClone.Web.Controllers
                     }).ToList()
                 });
             }
-
             return PartialView("_TaskListPartial", result);
         }
 
@@ -146,9 +129,6 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-
-
-
         //DeleteTask 
         [HttpDelete]
         public async Task<IActionResult> Delete(int id)
@@ -163,7 +143,6 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-
         //CompleteTaskToggle
         [HttpPost]
         public async Task<IActionResult> ToggleComplete(int id)
@@ -178,9 +157,7 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-
-
-        //Toggle Star Methood
+      //Toggle Star Methood
         [HttpPost]
         public async Task<IActionResult> ToggleStar(int id)
         {
@@ -194,8 +171,6 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-
-
         [HttpGet]
         public async Task<IActionResult> GetTasksPartial(int listId)
         {
@@ -203,9 +178,9 @@ namespace GoogleTaskClone.Web.Controllers
             var tasks = await _taskService.GetTasksByListIdAsync(listId);
 
             var result = new List<object>
-    {
-        new
-        {
+            {
+             new
+            {
             ListId = list.Id,
             ListName = list.Name,
             Tasks = tasks.Select(t => new TaskViewModel
@@ -219,24 +194,22 @@ namespace GoogleTaskClone.Web.Controllers
                 IsStarred = t.IsStarred
             }).ToList()
         }
-    };
+    };        
 
             return PartialView("_TaskListPartial", result);
         }
 
 
-        // STARRED 
+        // Starred Task methood 
+
         [HttpGet]
         public async Task<IActionResult> GetStarredTasks()
         {
-            // TODO: Optimize this by adding a method in the service to get only starred tasks instead of fetching all and filtering in memory
-            var tasks = await _taskService.GetAllTasksAsync();
-
-            var taskViewModelList = new List<TaskViewModel>();
-
-            foreach (var task in tasks.Where(x => x.IsStarred))
+            try
             {
-                var taskVm = new TaskViewModel()
+                var tasks = await _starredTaskService.GetStarredTasksAsync() ?? new List<TaskItem>();
+
+                var taskViewModelList = tasks.Select(task => new TaskViewModel
                 {
                     Id = task.Id,
                     Title = task.Title,
@@ -245,36 +218,15 @@ namespace GoogleTaskClone.Web.Controllers
                     TaskListId = task.TaskListId,
                     IsCompleted = task.IsCompleted,
                     IsStarred = task.IsStarred
-                };
+                }).ToList();
 
-                taskViewModelList.Add(taskVm);
+                return PartialView("_StarredTasksView", taskViewModelList);
             }
-
-            /*  var lists = await _taskListService.GetAllListsAsync(true);
-
-              var result = lists.Select(list => new
-              {
-                  ListId = list.Id,
-                  ListName = list.Name,
-                  Tasks = tasks
-                      .Where(t => t.TaskListId == list.Id && t.IsStarred)
-                      .Select(t => new TaskViewModel
-                      {
-                          Id = t.Id,
-                          Title = t.Title,
-                          Description = t.Description,
-                          DueDate = t.DueDate,
-                          TaskListId = t.TaskListId,
-                          IsCompleted = t.IsCompleted,
-                          IsStarred = t.IsStarred
-                      }).ToList()
-              })
-              .Where(g => g.Tasks.Any())
-              .ToList();*/
-
-            return PartialView("_StarredTasksView", taskViewModelList);
+            catch (Exception ex)
+            {
+                return Content("ERROR: " + ex.Message + " | INNER: " + ex.InnerException?.Message);
+            }
         }
-
         //Get TaskBy Id methood
         [HttpGet]
         public async Task<IActionResult> GetTask(int id)
@@ -337,5 +289,6 @@ namespace GoogleTaskClone.Web.Controllers
         }
 
     }
-}
 
+        #endregion
+}
