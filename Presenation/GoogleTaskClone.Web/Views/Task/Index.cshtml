@@ -5,10 +5,10 @@
 	ViewData["Title"] = "Google Tasks Clone";
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
-
+   
 <div class="container-fluid">
 	<div class="row g-0">
-		<div class="col-md-3 bg-light sidebar">
+		<div class="col-md-3 sidebar">
 
 			<div class="p-3">
 
@@ -20,8 +20,6 @@
 					</button>
 				</div>
 
-
-                  
 				<div class="mb-2">
 
 					<div class="sidebar-item all-task p-2 rounded" style="cursor:pointer;">
@@ -36,7 +34,7 @@
 
 				@if (Model.Any())
 				{
-					<div id="taskListsContainer">
+					<div id="taskListsContainer" class="p-2">
 						@await Html.PartialAsync("/Views/TaskList/_taskListsPartial.cshtml", Model)
 					</div>
 				}
@@ -61,12 +59,10 @@
 
 				</div>
 
-
 				<div id="tasksContainer">
 					<div class="text-center text-muted py-5">
-						<p>All lists are hidden, please select a list to see tasks</p>
+						<p id="tasksContainerP">All lists are hidden, please select a list to see tasks</p>
 						<img src="@Url.Content("~/images/daily-tasks.png")" alt="Description of the image">
-
 					</div>
 				</div>
 
@@ -76,7 +72,8 @@
 
 	</div>
 </div>
-@* modal  Create Task list *@
+
+@* CREATE TASK LIST MODAL *@
 <div class="modal fade" id="taskListModal" tabindex="-1">
 	<div class="modal-dialog">
 		<div class="modal-content">
@@ -98,7 +95,6 @@
 	</div>
 </div>
 
-
 @* TASK MODAL *@
 <div class="modal fade" id="taskModal" tabindex="-1">
 	<div class="modal-dialog">
@@ -109,27 +105,22 @@
 				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
 			</div>
 
-
 			<div class="modal-body">
-
-
-
 
 				<input type="text" id="taskTitle" class="form-control mb-2" placeholder="Title" />
 
-
 				<textarea id="taskDescription" class="form-control mb-2" placeholder="Description"></textarea>
 
-
 				<input type="date" id="taskDueDate" class="form-control" />
+
 				<div class="mb-2">
 					<label class="form-label">Select List</label>
 					<select id="taskListDropdownModal" class="form-select">
 						<option value="">-- Select List --</option>
 					</select>
 				</div>
-			</div>
 
+			</div>
 
 			<div class="modal-footer">
 				<button class="btn btn-success" id="saveTask">Save Task</button>
@@ -139,8 +130,7 @@
 	</div>
 </div>
 
-@* modal pop for rename lists *@
-
+@* RENAME LIST MODAL *@
 <div class="modal fade" id="renameListModal" tabindex="-1">
 	<div class="modal-dialog">
 		<div class="modal-content">
@@ -169,8 +159,8 @@
 </div>
 
 @section Scripts {
+
+	<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
 	<script src="~/js/task.js"></script>
 }
-
-
-

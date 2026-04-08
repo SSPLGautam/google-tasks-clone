@@ -13,6 +13,8 @@ namespace GoogleTask.Core.Services
 
         Task ToggleCompleteAsync(int id);
         Task ToggleStarAsync(int id);
+        Task MoveTaskAsync(int taskId, int newListId);
+        Task UpdateTaskOrderAsync(List<int> taskIds);
 
     }
 }

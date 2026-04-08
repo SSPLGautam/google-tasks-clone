@@ -263,7 +263,6 @@ namespace GoogleTaskClone.Web.Controllers
         {
             var lists = await _taskListService.GetAllListsAsync(true);
             var result = new List<object>();
-
             foreach (var list in lists)
             {
                 var tasks = await _taskService.GetTasksByListIdAsync(list.Id);
@@ -284,8 +283,35 @@ namespace GoogleTaskClone.Web.Controllers
                     }).ToList()
                 });
             }
-
+        
             return PartialView("_TaskListPartial", result);
+        }
+       //    MOVE TASK BETWEEN LISTS  
+        [HttpPost]
+        public async Task<IActionResult> MoveTask(int taskId, int newListId)
+        {
+            try
+            {
+                await _taskService.MoveTaskAsync(taskId, newListId);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> UpdateTaskOrder([FromBody] List<int> taskIds)
+        {
+            try
+            {
+                await _taskService.UpdateTaskOrderAsync(taskIds);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
         }
 
     }

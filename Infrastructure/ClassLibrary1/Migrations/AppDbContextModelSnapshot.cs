@@ -44,6 +44,9 @@ namespace GooglTask.Data.Migrations
                     b.Property<bool>("IsStarred")
                         .HasColumnType("bit");
 
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
                     b.Property<int>("TaskListId")
                         .HasColumnType("int");
 

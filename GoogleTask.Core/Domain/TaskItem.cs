@@ -24,11 +24,10 @@ namespace GoogleTask.Core.Domain
 
         public bool IsStarred { get; set; } = false;
 
-       
+        public int Order { get; set; } = 0;
         [Required]
         public int TaskListId { get; set; }
 
-       
         public TaskList TaskList { get; set; }
 
     }

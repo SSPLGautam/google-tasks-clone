@@ -2,7 +2,7 @@
 using GoogleTask.Core.Repository;
 using GoogleTask.Core.Domain;
 using GoogleTask.Core.Services;
-
+         
 namespace GoogleTask.Services
 {
    public class TaskListService: ITaskListService
@@ -53,6 +53,7 @@ namespace GoogleTask.Services
         }
         public async Task DeleteListAsync(int id)
         {
+            var list = await _unitOfWork.TaskListsRepository.GetByIdAsync(id);
 
             if (list != null)
             {
