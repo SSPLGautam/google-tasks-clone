@@ -21,7 +21,10 @@ namespace GoogleTaskClone.Web.ViewModels
 
         public bool IsCompleted { get; set; }
         public bool IsStarred { get; set; }
-
+    
         public TaskList TaskList { get; set; }
+        public int? ParentTaskId { get; set; }
+        public List<TaskViewModel> SubTasks { get; set; } = new();
+
     }
 }

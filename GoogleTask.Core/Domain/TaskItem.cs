@@ -29,6 +29,10 @@ namespace GoogleTask.Core.Domain
         public int TaskListId { get; set; }
 
         public TaskList TaskList { get; set; }
+        public int? ParentTaskId { get; set; }
+        public TaskItem ParentTask { get; set; }
+
+        public ICollection<TaskItem> SubTasks { get; set; } = new List<TaskItem>();
 
     }
 }

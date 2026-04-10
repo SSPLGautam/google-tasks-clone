@@ -2,6 +2,7 @@
 using GoogleTask.Core.Services;
 using GoogleTaskClone.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.VisualBasic;
 
 namespace GoogleTaskClone.Web.Controllers
 {
@@ -65,7 +66,7 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-        // MULTIPLE LISTS meethood
+        
         [HttpPost]
         public async Task<IActionResult> GetTasksByMultipleLists([FromBody] List<int> listIds)
         {
@@ -76,11 +77,10 @@ namespace GoogleTaskClone.Web.Controllers
                 var list = await _taskListService.GetListByIdAsync(id);
                 var tasks = await _taskService.GetTasksByListIdAsync(id);
 
-                result.Add(new
-                {
-                    ListId = list.Id,
-                    ListName = list.Name,
-                    Tasks = tasks.Select(t => new TaskViewModel
+                var taskVms = tasks
+                    .Where(t => t.ParentTaskId == null) 
+                    .OrderBy(t => t.Order)
+                    .Select(t => new TaskViewModel
                     {
                         Id = t.Id,
                         Title = t.Title,
@@ -88,10 +88,33 @@ namespace GoogleTaskClone.Web.Controllers
                         DueDate = t.DueDate,
                         TaskListId = t.TaskListId,
                         IsCompleted = t.IsCompleted,
-                        IsStarred = t.IsStarred
-                    }).ToList()
+                        IsStarred = t.IsStarred,
+
+                    
+                        SubTasks = tasks
+                            .Where(st => st.ParentTaskId == t.Id)
+                            .OrderBy(st => st.Order)
+                            .Select(st => new TaskViewModel
+                            {
+                                Id = st.Id,
+                                Title = st.Title,
+                                Description = st.Description,
+                                DueDate = st.DueDate,
+                                TaskListId = st.TaskListId,
+                                IsCompleted = st.IsCompleted,
+                                IsStarred = st.IsStarred,
+                                ParentTaskId = st.ParentTaskId
+                            }).ToList()
+                    }).ToList();
+
+                result.Add(new
+                {
+                    ListId = list.Id,
+                    ListName = list.Name,
+                    Tasks = taskVms
                 });
             }
+
             return PartialView("_TaskListPartial", result);
         }
 
@@ -227,30 +250,45 @@ namespace GoogleTaskClone.Web.Controllers
                 return Content("ERROR: " + ex.Message + " | INNER: " + ex.InnerException?.Message);
             }
         }
-        //Get TaskBy Id methood
+        
         [HttpGet]
-        public async Task<IActionResult> GetTask(int id)
+        public async Task<IActionResult> GetTask(int listId)
         {
             try
             {
-                var tasks = await _taskService.GetAllTasksAsync();
-                var task = tasks.FirstOrDefault(t => t.Id == id);
+                var tasks = await _taskService.GetTasksByListIdAsync(listId);
 
-                if (task == null)
-                    return Json(new { success = false, message = "Task not found" });
+                var taskVms = tasks
+                    .Where(t => t.ParentTaskId == null) 
+                    .OrderBy(t => t.Order)
+                    .Select(t => new TaskViewModel
+                    {
+                        Id = t.Id,
+                        Title = t.Title,
+                        Description = t.Description,
+                        DueDate = t.DueDate,
+                        TaskListId = t.TaskListId,
+                        IsCompleted = t.IsCompleted,
+                        IsStarred = t.IsStarred,
 
-                var taskVm = new TaskViewModel
-                {
-                    Id = task.Id,
-                    Title = task.Title,
-                    Description = task.Description,
-                    DueDate = task.DueDate,
-                    TaskListId = task.TaskListId,
-                    IsCompleted = task.IsCompleted,
-                    IsStarred = task.IsStarred
-                };
-
-                return Json(new { success = true, data = taskVm });
+                       
+                        SubTasks = tasks
+                            .Where(st => st.ParentTaskId == t.Id)
+                            .OrderBy(st => st.Order)
+                            .Select(st => new TaskViewModel
+                            {
+                                Id = st.Id,
+                                Title = st.Title,
+                                Description = st.Description,
+                                DueDate = st.DueDate,
+                                TaskListId = st.TaskListId,
+                                IsCompleted = st.IsCompleted,
+                                IsStarred = st.IsStarred,
+                                ParentTaskId = st.ParentTaskId
+                            }).ToList()
+                    }).ToList();
+                             
+                return Json(new { success = true, data = taskVms });
             }
             catch (Exception ex)
             {
@@ -313,8 +351,34 @@ namespace GoogleTaskClone.Web.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+        [HttpPost]
+        public async Task<IActionResult> CreateSubTask([FromBody] TaskViewModel model)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(model.Title))
+                    return Json(new { success = false, message = "Title required" });
 
-    }
+                var subTask = new TaskItem
+                {
+                    Title = model.Title,
+                    Description = "",
+                    DueDate = DateTime.Now,
+                    TaskListId = model.TaskListId,
+                    ParentTaskId = model.ParentTaskId, 
+                    Order = 0
+                };
+
+                await _taskService.AddTaskAsync(subTask);
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+    }  
 
         #endregion
 }

@@ -151,24 +151,38 @@ namespace GoogleTaskClone.Web.Controllers
             }
         }
 
+        //[HttpGet]
+        //public async Task<IActionResult> GetAllPartial()
+        //{
+        //    var lists = await _taskListService.GetAllListsAsync(true);
+
+        //    var vm = new List<TaskListViewModel>();
+
+        //    foreach (var list in lists)
+        //    {
+        //        var tasks = await _taskService.GetTasksByListIdAsync(list.Id);
+
+        //        vm.Add(new TaskListViewModel
+        //        {
+        //            Id = list.Id,
+        //            Name = list.Name,
+        //            TaskCount = tasks.Count
+        //        });    
+        //    }
+
+        //    return PartialView("_TaskListsPartial", vm);
+        //}
         [HttpGet]
         public async Task<IActionResult> GetAllPartial()
         {
             var lists = await _taskListService.GetAllListsAsync(true);
 
-            var vm = new List<TaskListViewModel>();
-
-            foreach (var list in lists)
+            var vm = lists.Select(list => new TaskListViewModel
             {
-                var tasks = await _taskService.GetTasksByListIdAsync(list.Id);
-
-                vm.Add(new TaskListViewModel
-                {
-                    Id = list.Id,
-                    Name = list.Name,
-                    TaskCount = tasks.Count
-                });
-            }
+                Id = list.Id,
+                Name = list.Name,
+                TaskCount = list.Tasks?.Count ?? 0
+            }).ToList();
 
             return PartialView("_TaskListsPartial", vm);
         }

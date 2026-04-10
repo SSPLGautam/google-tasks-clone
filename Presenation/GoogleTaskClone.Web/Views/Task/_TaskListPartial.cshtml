@@ -3,7 +3,8 @@
 @if (Model == null || !Model.Any())
 {
     <div class="text-center text-muted py-5">
-        <p>No tasks</p>
+        <p id="tasksContainerP">All lists are hidden, please select a list to see tasks</p>
+        <img src="@Url.Content("~/images/daily-tasks.png")" alt="No Tasks">
     </div>
 }
 else
@@ -18,44 +19,124 @@ else
                     @group.ListName
                 </div>
 
+                  
                 <div class="task-items" data-list-id="@group.ListId">
 
                     @foreach (var task in group.Tasks)
                     {
-                        <div class="gtask-item d-flex justify-content-between"
-                             data-task-id="@task.Id">
+                        <div class="gtask-item" data-task-id="@task.Id">
 
-                            <div class="d-flex gap-2">
+                            <div class="d-flex justify-content-between align-items-start">
 
-                                <input type="checkbox"
-                                       class="task-checkbox mt-1"
-                                       data-task-id="@task.Id"
-                                       @(task.IsCompleted ? "checked" : "") />
+                                <div class="d-flex gap-2">
 
-                                <div>
-                                    <div class="gtask-title @(task.IsCompleted ? "completed" : "")">
-                                        @task.Title
-                                    </div>
+                                    <input type="checkbox"
+                                           class="task-checkbox mt-1"
+                                           data-task-id="@task.Id"
+                                           @(task.IsCompleted ? "checked" : "") />
 
-                                    <div class="gtask-desc">
-                                        @task.Description
-                                    </div>
+                                    <div>
 
-                                    <div class="gtask-date">
-                                        @(task.DueDate?.ToString("dd MMM yyyy"))
+                                        <div class="gtask-title @(task.IsCompleted ? "completed" : "")">
+                                            @task.Title
+                                        </div>
+
+                                        @if (!string.IsNullOrEmpty(task.Description))
+                                        {
+                                            <div class="gtask-desc">
+                                                @task.Description
+                                            </div>
+                                        }
+
+                                        @if (task.DueDate != null)
+                                        {
+                                            <div class="gtask-date">
+                                                @(task.DueDate?.ToString("dd MMM yyyy"))
+                                            </div>
+                                        }
+
                                     </div>
                                 </div>
 
+                                <div>
+                                    <button class="star-task" data-task-id="@task.Id">
+                                        <i class="@(task.IsStarred ? "bi bi-star-fill text-warning" : "bi bi-star")"></i>
+                                    </button>
+
+                                    <button class="delete-task" data-task-id="@task.Id">
+                                        <i class="bi bi-trash text-danger"></i>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div>
-                                <button class="star-task" data-task-id="@task.Id">
-                                    <i class="@(task.IsStarred ? "bi bi-star-fill text-warning" : "bi bi-star")"></i>
-                                </button>
+                           
+                            <div class="subtask-container">
 
-                                <button class="delete-task" data-task-id="@task.Id">
-                                    <i class="bi bi-trash text-danger"></i>
-                                </button>
+                                @if (task.SubTasks != null && task.SubTasks.Count > 0)
+                                {
+                                    foreach (var sub in task.SubTasks)
+                                    {
+                                        <div class="subtask-item" data-task-id="@sub.Id">
+
+                                            <div class="d-flex justify-content-between">
+
+                                                <div class="d-flex gap-2 align-items-start">
+
+                                                  
+                                                    <span class="subtask-dot"></span>
+
+                                                  
+                                                    <input type="checkbox"
+                                                           class="task-checkbox mt-1"
+                                                           data-task-id="@sub.Id"
+                                                           @(sub.IsCompleted ? "checked" : "") />
+
+                                                    <div>
+
+                                                        <div class="subtask-title @(sub.IsCompleted ? "completed" : "")">
+                                                            @sub.Title
+                                                        </div>
+
+                                                        @if (!string.IsNullOrEmpty(sub.Description))
+                                                        {
+                                                            <div class="subtask-desc">
+                                                                @sub.Description
+                                                            </div>
+                                                        }
+
+                                                        @if (sub.DueDate != null)
+                                                        {
+                                                            <div class="subtask-date">
+                                                                @(sub.DueDate?.ToString("dd MMM yyyy"))
+                                                            </div>
+                                                        }
+
+                                                    </div>
+                                                </div>
+
+                                              
+                                                <button class="delete-task" data-task-id="@sub.Id">
+                                                    <i class="bi bi-trash text-danger"></i>
+                                                </button>
+
+                                            </div>
+
+                                        </div>
+                                    }
+                                }
+
+                                
+                                <div class="add-subtask-row d-flex align-items-center">
+
+                                    <span class="subtask-dot"></span>
+
+                                    <input type="text"
+                                           class="subtask-input"
+                                           placeholder="Add subtask"
+                                           data-parent-id="@task.Id"
+                                           data-list-id="@group.ListId" />
+                                </div>
+
                             </div>
 
                         </div>

@@ -47,6 +47,9 @@ namespace GooglTask.Data.Migrations
                     b.Property<int>("Order")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentTaskId")
+                        .HasColumnType("int");
+
                     b.Property<int>("TaskListId")
                         .HasColumnType("int");
 
@@ -56,6 +59,8 @@ namespace GooglTask.Data.Migrations
                         .HasColumnType("nvarchar(400)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentTaskId");
 
                     b.HasIndex("TaskListId");
 
@@ -82,13 +87,24 @@ namespace GooglTask.Data.Migrations
 
             modelBuilder.Entity("GoogleTask.Core.Domain.TaskItem", b =>
                 {
+                    b.HasOne("GoogleTask.Core.Domain.TaskItem", "ParentTask")
+                        .WithMany("SubTasks")
+                        .HasForeignKey("ParentTaskId");
+
                     b.HasOne("GoogleTask.Core.Domain.TaskList", "TaskList")
                         .WithMany("Tasks")
                         .HasForeignKey("TaskListId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("ParentTask");
+
                     b.Navigation("TaskList");
+                });
+
+            modelBuilder.Entity("GoogleTask.Core.Domain.TaskItem", b =>
+                {
+                    b.Navigation("SubTasks");
                 });
 
             modelBuilder.Entity("GoogleTask.Core.Domain.TaskList", b =>

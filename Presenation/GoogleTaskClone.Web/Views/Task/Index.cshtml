@@ -5,7 +5,7 @@
 	ViewData["Title"] = "Google Tasks Clone";
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
-   
+  
 <div class="container-fluid">
 	<div class="row g-0">
 		<div class="col-md-3 sidebar">
@@ -31,22 +31,17 @@
 					</div>
 
 				</div>
-
 				@if (Model.Any())
 				{
 					<div id="taskListsContainer" class="p-2">
 						@await Html.PartialAsync("/Views/TaskList/_taskListsPartial.cshtml", Model)
 					</div>
 				}
-
+				
 			</div>
-
 		</div>
-
 		<div class="col-md-9 main-content">
-
 			<div class="p-4">
-
 				<div class="d-flex justify-content-between align-items-center mb-4">
 
 					<h3 id="selectedListTitle">
@@ -58,26 +53,22 @@
 					</button>
 
 				</div>
-
 				<div id="tasksContainer">
 					<div class="text-center text-muted py-5">
 						<p id="tasksContainerP">All lists are hidden, please select a list to see tasks</p>
 						<img src="@Url.Content("~/images/daily-tasks.png")" alt="Description of the image">
 					</div>
 				</div>
-
 			</div>
-
 		</div>
-
-	</div>
+	</div>    
 </div>
 
 @* CREATE TASK LIST MODAL *@
 <div class="modal fade" id="taskListModal" tabindex="-1">
 	<div class="modal-dialog">
 		<div class="modal-content">
-
+			
 			<div class="modal-header bg-primary text-white">
 				<h5 class="modal-title">Create Task List</h5>
 				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>

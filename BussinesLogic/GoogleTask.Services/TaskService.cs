@@ -51,7 +51,6 @@ namespace GoogleTask.Services
             }
         }
 
-
         public async Task ToggleStarAsync(int id)
         {
             var task = await _taskRepository.GetByIdAsync(id);
@@ -61,17 +60,46 @@ namespace GoogleTask.Services
                 await _unitOfWork.SaveChangesAsync();
             }
         }
+        //public async Task MoveTaskAsync(int taskId, int newListId)
+        //{
+        //    var task = await _taskRepository.GetByIdAsync(taskId);
+
+        //    if (task != null)
+        //    {
+        //        task.TaskListId = newListId;
+        //        await _unitOfWork.SaveChangesAsync();
+        //    }
+        //} 
         public async Task MoveTaskAsync(int taskId, int newListId)
         {
-            var task = await _taskRepository.GetByIdAsync(taskId);
+            var allTasks = await _taskRepository.GetAllAsync();
 
-            if (task != null)
+            var task = allTasks.FirstOrDefault(t => t.Id == taskId);
+            if (task == null) return;
+
+            int oldListId = task.TaskListId;
+
+            task.TaskListId = newListId;
+
+            var subTasks = allTasks.Where(t => t.ParentTaskId == taskId).ToList();
+
+            foreach (var sub in subTasks)
             {
-                task.TaskListId = newListId;
-                await _unitOfWork.SaveChangesAsync();
+                sub.TaskListId = newListId;
             }
-        }
 
+            await _unitOfWork.SaveChangesAsync();
+
+            var oldListTasks = (await _taskRepository.GetByListIdAsync(oldListId)).OrderBy(t => t.Order).ToList();
+            for (int i = 0; i < oldListTasks.Count; i++)
+                oldListTasks[i].Order = i + 1;
+
+            var newListTasks = (await _taskRepository.GetByListIdAsync(newListId)).OrderBy(t => t.Order).ToList();
+            for (int i = 0; i < newListTasks.Count; i++)
+                newListTasks[i].Order = i + 1;
+
+            await _unitOfWork.SaveChangesAsync();
+        }
         public async Task UpdateTaskOrderAsync(List<int> taskIds)
         {
             for (int i = 0; i < taskIds.Count; i++)
