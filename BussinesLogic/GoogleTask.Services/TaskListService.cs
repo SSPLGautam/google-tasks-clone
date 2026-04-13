@@ -15,12 +15,10 @@ namespace GoogleTask.Services
             _unitOfWork = unitOfWork;
             _taskListRepository = unitOfWork.TaskListsRepository;
         }
-
         public async Task<List<TaskList>> GetAllListsAsync(bool includeTasks)
         {
             return await _taskListRepository.GetAllAsync(includeTasks);
         }
-
         public async Task<TaskList> GetListByIdAsync(int id)
         {
             return await _taskListRepository.GetByIdAsync(id);
@@ -44,9 +42,7 @@ namespace GoogleTask.Services
                 return false;
 
             list.Name = newName;
-
-          
-
+           
             await _unitOfWork.SaveChangesAsync(); 
 
             return true;

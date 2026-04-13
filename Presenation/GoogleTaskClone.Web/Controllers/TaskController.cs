@@ -222,9 +222,7 @@ namespace GoogleTaskClone.Web.Controllers
             return PartialView("_TaskListPartial", result);
         }
 
-
         // Starred Task methood 
-
         [HttpGet]
         public async Task<IActionResult> GetStarredTasks()
         {
@@ -368,7 +366,6 @@ namespace GoogleTaskClone.Web.Controllers
                     ParentTaskId = model.ParentTaskId, 
                     Order = 0
                 };
-
                 await _taskService.AddTaskAsync(subTask);
 
                 return Json(new { success = true });

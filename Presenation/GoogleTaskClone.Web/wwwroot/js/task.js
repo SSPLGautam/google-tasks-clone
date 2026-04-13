@@ -4,20 +4,12 @@ let isStarredView = false;
 
 $(document).ready(function () {
 
-    //  ALL TASKS
-    $(document).on("click", ".all-task", function () {
-        resetState("All Tasks");
-        $("#tasksContainer").load("/Task/GetAllTasksGrouped", function () {
-            initializeDragDrop();
-        });
-    });
-
- // SUBTASK ADD 
+  
     $(document).on("keydown", ".subtask-input", function (e) {
 
         if (e.key === "Enter") {
 
-            e.preventDefault(); 
+            e.preventDefault();
 
             let input = $(this);
             let title = input.val().trim();
@@ -26,8 +18,6 @@ $(document).ready(function () {
 
             let parentId = input.data("parent-id");
             let listId = input.data("list-id");
-
-            console.log("Subtask:", title, parentId, listId);
 
             $.ajax({
                 url: "/Task/CreateSubTask",
@@ -41,47 +31,55 @@ $(document).ready(function () {
                 success: function () {
                     input.val("");
                     reloadTasks();
-                },
-                error: function (err) {
-                    console.log("ERROR:", err);
                 }
             });
         }
     });
-    //  STARRED
+
+  
     $(document).on("click", ".starred-filter", function () {
-        isStarredView = true;
+
+      
         currentListId = null;
         selectedListIds = [];
+        isStarredView = true;
+
+ 
+        $(".list-checkbox").prop("checked", false);
 
         $("#selectedListTitle").text("Starred Tasks");
+
         $("#tasksContainer").load("/Task/GetStarredTasks");
     });
 
-    //  MULTIPLE LIST SELECT
+
     $(document).on('change', '.list-checkbox', function () {
 
-        if (isStarredView) return;
+      
+        if (isStarredView) {
+            isStarredView = false;
+            $("#selectedListTitle").text("Selected Lists");
+        }
 
         const id = parseInt($(this).data('id'));
 
         if ($(this).is(':checked')) {
-
             if (!selectedListIds.includes(id)) {
                 selectedListIds.push(id);
             }
-              
         } else {
-
             selectedListIds = selectedListIds.filter(x => x !== id);
         }
 
         currentListId = null;
-        isStarredView = false;
+
+        if (selectedListIds.length === 0) {
+            $("#tasksContainer").html("");
+            return;
+        }
 
         loadMultipleTasks();
     });
-    //  CREATE LIST
     $('#btnAddTaskList').click(function () {
         $('#listName').val('');
         $('#taskListModal').modal('show');
@@ -106,7 +104,8 @@ $(document).ready(function () {
             }
         });
     });
-    //  RENAME LIST
+
+ 
     $(document).on("click", ".edit-list", function () {
 
         $("#renameListId").val($(this).data("id"));
@@ -114,6 +113,7 @@ $(document).ready(function () {
 
         $("#renameListModal").modal("show");
     });
+
     $("#saveRenameBtn").click(function () {
 
         let id = $("#renameListId").val();
@@ -137,7 +137,7 @@ $(document).ready(function () {
             }
         });
     });
-    //  DELETE LIST
+
     $(document).on("click", ".delete-list", function () {
 
         let id = $(this).data("id");
@@ -149,20 +149,20 @@ $(document).ready(function () {
             type: "DELETE",
             success: function (res) {
 
-                if (res.success) { 
+                if (res.success) {
 
                     reloadTaskLists();
+
                     if (currentListId == id) {
                         resetState("All Tasks");
                     }
-                    selectedListIds = selectedListIds.filter(x => x !== id);
 
-                    reloadTasks();
+                    selectedListIds = selectedListIds.filter(x => x !== id);
                 }
             }
         });
     });
-    //  ADD TASK
+
     $('#btnAddTask').click(function () {
         loadListsInModal();
         $('#taskModal').modal('show');
@@ -187,12 +187,17 @@ $(document).ready(function () {
             }),
             headers: { 'RequestVerificationToken': token },
             success: function () {
+
                 $('#taskModal').modal('hide');
-                reloadTaskLists() 
+                reloadTaskLists();
+
+                setTimeout(() => {
+                    reloadTasks();
+                }, 100);
             }
         });
-    });  
-    //  DELETE TASK
+    });
+
     $(document).on('click', '.delete-task', function () {
 
         const id = $(this).data('task-id');
@@ -202,41 +207,56 @@ $(document).ready(function () {
             type: 'DELETE',
             success: function () {
                 reloadTasks();
+                reloadTaskLists();
             }
         });
-    }); 
-    //  TOGGLE COMPLETE
+    });
+
     $(document).on('change', '.task-checkbox', function () {
 
-        const id = $(this).data('task-id');  
+        const id = $(this).data('task-id');
 
         $.post(`/Task/ToggleComplete/${id}`, function () {
-            reloadTasks();
+
+            if (!isStarredView) {
+                reloadTasks();
+            }
         });
-    });     
-    //  TOGGLE STAR
+    });
+
+  
     $(document).on('click', '.star-task', function () {
 
         const id = $(this).data('task-id');
-        const card = $(this).closest('.task-item');
+        const card = $(this).closest('.task-card');
 
         $.post(`/Task/ToggleStar/${id}`, function () {
 
             if (isStarredView) {
-                card.fadeOut(300, function () {
+
+                card.fadeOut(200, function () {
                     $(this).remove();
+
+                    if ($(".task-card").length === 0) {
+                        $("#tasksContainer").html(`
+                            <div class="text-center text-muted py-5">
+                                <p>No tasks</p>
+                            </div>
+                        `);
+                    }
                 });
+
             } else {
                 reloadTasks();
             }
         });
     });
-});  
+
+});
+
+
 function initializeDragDrop() {
 
-    console.log("Drag init called");
-
- 
     $(".task-items").each(function () {
         if ($(this).hasClass("ui-sortable")) {
             $(this).sortable("destroy");
@@ -245,13 +265,11 @@ function initializeDragDrop() {
 
     $(".task-items").sortable({
         connectWith: ".task-items",
-
         items: "> .gtask-item",
         cancel: ".subtask-input, .subtask-item",
         placeholder: "task-placeholder",
-
         cursor: "move",
-        tolerance: "pointer",         
+        tolerance: "pointer",
         distance: 5,
 
         start: function (e, ui) {
@@ -263,12 +281,7 @@ function initializeDragDrop() {
             const taskId = ui.item.data("task-id");
             const newListId = $(this).data("list-id");
 
-        
-
-            if (!taskId || !newListId) {
-               
-                return;
-            }
+            if (!taskId || !newListId) return;
 
             moveTask(taskId, newListId);
         },
@@ -288,23 +301,21 @@ function initializeDragDrop() {
         }
     }).disableSelection();
 }
+
+
+
 function resetState(title) {
     currentListId = null;
     selectedListIds = [];
     isStarredView = false;
-    $("#selectedListTitle").text(title);  
-}         
+    $("#selectedListTitle").text(title);
+}
+
 
 function loadTasks(listId) {
     $("#tasksContainer").load(`/Task/GetTasksPartial?listId=${listId}`, function () {
         initializeDragDrop();
     });
-}
-
-//Load list
-
-function reloadTaskLists() {
-    $("#taskListsContainer").load("/TaskList/GetAllPartial");
 }
 
 function loadMultipleTasks() {
@@ -320,23 +331,44 @@ function loadMultipleTasks() {
     });
 }
 
+
+
 function reloadTasks() {
 
     if (isStarredView) {
         $("#tasksContainer").load("/Task/GetStarredTasks");
+        return;
     }
-    else if (currentListId) {
-        loadTasks(currentListId);
-    }
-    else if (selectedListIds.length > 0) {
+
+    if (selectedListIds.length > 0) {
         loadMultipleTasks();
+        return;
     }
-    else {
-        $("#tasksContainer").load("/Task/GetAllTasksGrouped", function () {
-            initializeDragDrop();
-        });
+
+    if (currentListId) {
+        loadTasks(currentListId);
+        return;
     }
+
+    $("#tasksContainer").html("");
 }
+
+function reloadTaskLists() {
+
+    $("#taskListsContainer").load("/TaskList/GetAllPartial", function () {
+
+        selectedListIds.forEach(id => {
+            $(`.list-checkbox[data-id="${id}"]`).prop('checked', true);
+        });
+
+        if (selectedListIds.length === 0 && !isStarredView && !currentListId) {
+            $("#tasksContainer").html("");
+        }
+    });
+}
+
+
+
 function loadListsInModal() {
 
     $.get('/TaskList/GetAll', function (res) {
@@ -353,14 +385,3 @@ function loadListsInModal() {
         }
     });
 }
-
-function getStarredTasks() {
-
-    $.get('/Task/GetStarredTasks', function (res) {
-
-        if (res) {
-            $('#tasksContainer').html(res);
-        }
-    });
-
-}    
